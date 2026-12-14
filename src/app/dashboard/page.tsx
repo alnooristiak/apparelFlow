@@ -1,0 +1,307 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  FileBarChart2,
+  Layers,
+  Plus,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
+import { AppShell } from '../../components/AppShell';
+import { MetricCard } from '../../components/MetricCard';
+import { StatusBadge } from '../../components/StatusBadge';
+import { DEMO_COSTING_SHEETS, type DemoCostingSummaryRow } from '../../lib/demoClientData';
+
+export default function DashboardOverviewPage() {
+  const [sheets, setSheets] = useState<DemoCostingSummaryRow[]>(DEMO_COSTING_SHEETS);
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const kpis = useMemo(() => {
+    const pending = sheets.filter((s) => s.approvalStatus === 'PENDING_APPROVAL').length;
+    const approved = sheets.filter((s) => s.approvalStatus === 'APPROVED').length;
+    const avgFob =
+      sheets.length > 0
+        ? sheets.reduce((sum, s) => sum + s.fobPerPieceUsd, 0) / sheets.length
+        : 0;
+    const avgMargin =
+      sheets.length > 0
+        ? sheets.reduce((sum, s) => sum + s.netMarginPct, 0) / sheets.length
+        : 0;
+    return { pending, approved, avgFob, avgMargin };
+  }, [sheets]);
+
+  const filteredSheets = useMemo(() => {
+    if (statusFilter === 'ALL') return sheets;
+    return sheets.filter((s) => s.approvalStatus === statusFilter);
+  }, [sheets, statusFilter]);
+
+  function handleQuickApprove(id: string) {
+    setSheets((prev) =>
+      prev.map((s) =>
+        s.id === id ? { ...s, approvalStatus: 'APPROVED', updatedAt: '2026-12-14' } : s
+      )
+    );
+    setToastMessage(`Approved and locked ${id} as APPROVAL_ADMIN.`);
+  }
+
+  return (
+    <AppShell
+      title="Organization Dashboard"
+      subtitle="Apex Knitwear Ltd. — Costing pipeline, pending maker-checker approvals, and buyer margin health."
+      activeRoleLabel="ORG_ROOT_ADMIN / APPROVAL_ADMIN"
+      actions={
+        <>
+          <Link
+            href="/dashboard/team-access"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Users className="h-3.5 w-3.5" />
+            Team RBAC
+          </Link>
+          <Link
+            href="/dashboard/reports"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <FileBarChart2 className="h-3.5 w-3.5" />
+            Reports &amp; PDF
+          </Link>
+          <Link
+            href="/dashboard/costing/NT-SS27-104"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Open Workbench
+          </Link>
+        </>
+      }
+    >
+      {toastMessage ? (
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <span>{toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="text-xs font-semibold underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+
+      {/* KPI Grid */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          label="Active Style Sheets"
+          value={String(sheets.length)}
+          subValue={`${kpis.approved} approved & locked`}
+          icon={<Layers className="h-4 w-4" />}
+        />
+        <MetricCard
+          label="Pending Approvals"
+          value={String(kpis.pending)}
+          subValue="Awaiting APPROVAL_ADMIN review"
+          accentClass="text-amber-700"
+          icon={<Clock className="h-4 w-4" />}
+        />
+        <MetricCard
+          label="Average FOB / pc"
+          value={`$${kpis.avgFob.toFixed(2)}`}
+          subValue={`৳${(kpis.avgFob * 120).toFixed(0)} at 120 BDT/USD`}
+          icon={<TrendingUp className="h-4 w-4" />}
+        />
+        <MetricCard
+          label="Portfolio Net Margin"
+          value={`${kpis.avgMargin.toFixed(2)}%`}
+          subValue="Target buyer benchmark: 14.50%"
+          accentClass="text-emerald-700"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+        />
+      </section>
+
+      {/* Active Sheets + Pending Approval Queue */}
+      <section className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="xl:col-span-8 rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <h2 className="text-base font-bold text-slate-900">Costing Sheets</h2>
+            <div className="flex flex-wrap gap-1.5 text-xs">
+              {['ALL', 'PENDING_APPROVAL', 'APPROVED', 'DRAFT', 'REVISION_REQUESTED'].map(
+                (st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`rounded-lg px-2.5 py-1 font-medium transition ${
+                      statusFilter === st
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {st.replaceAll('_', ' ')}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-5 py-3">Style</th>
+                  <th className="px-4 py-3">Buyer</th>
+                  <th className="px-4 py-3 text-right">Order Qty</th>
+                  <th className="px-4 py-3">Version</th>
+                  <th className="px-4 py-3 text-right">FOB / pc</th>
+                  <th className="px-4 py-3 text-right">Net Margin</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filteredSheets.map((sheet) => (
+                  <tr key={sheet.id} className="hover:bg-slate-50/75">
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold text-slate-900">{sheet.styleNumber}</p>
+                      <p className="text-xs text-slate-500 truncate max-w-[200px]">
+                        {sheet.styleName}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-slate-700">
+                      <p className="font-medium">{sheet.buyerName}</p>
+                      <p className="text-slate-400">{sheet.season}</p>
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-medium tabular-nums text-slate-800">
+                      {sheet.orderQuantity.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-xs text-slate-700">
+                      {sheet.currentVersionLabel}
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-slate-900">
+                      ${sheet.fobPerPieceUsd.toFixed(2)}
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-emerald-700">
+                      {sheet.netMarginPct.toFixed(2)}%
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <StatusBadge label={sheet.approvalStatus} />
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <Link
+                        href={`/dashboard/costing/${sheet.id}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        Open
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Card Layout */}
+          <div className="divide-y divide-slate-200 md:hidden">
+            {filteredSheets.map((sheet) => (
+              <div key={sheet.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-slate-900">{sheet.styleNumber}</p>
+                    <p className="text-xs text-slate-600">{sheet.styleName}</p>
+                  </div>
+                  <StatusBadge label={sheet.approvalStatus} />
+                </div>
+                <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
+                  <div>
+                    <span className="text-slate-500 block">Qty</span>
+                    <span className="font-semibold tabular-nums">
+                      {sheet.orderQuantity.toLocaleString()}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">FOB/pc</span>
+                    <span className="font-semibold tabular-nums">
+                      ${sheet.fobPerPieceUsd.toFixed(2)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 block">Margin</span>
+                    <span className="font-semibold tabular-nums text-emerald-700">
+                      {sheet.netMarginPct.toFixed(2)}%
+                    </span>
+                  </div>
+                </div>
+                <Link
+                  href={`/dashboard/costing/${sheet.id}`}
+                  className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+                >
+                  Open Costing Workbench
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Pending Approvals & Quick Actions */}
+        <div className="xl:col-span-4 space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h2 className="text-base font-bold text-slate-900">Pending Approval Queue</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Maker-checker enforced: only APPROVAL_ADMIN or ORG_ROOT_ADMIN (not the creator) can
+              approve and lock versions.
+            </p>
+            <div className="mt-4 space-y-3">
+              {sheets.filter((s) => s.approvalStatus === 'PENDING_APPROVAL').length === 0 ? (
+                <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                  All submitted versions have been reviewed.
+                </p>
+              ) : (
+                sheets
+                  .filter((s) => s.approvalStatus === 'PENDING_APPROVAL')
+                  .map((item) => (
+                    <div
+                      key={item.id}
+                      className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-slate-900">
+                          {item.styleNumber} ({item.currentVersionLabel})
+                        </span>
+                        <span className="text-sm font-bold text-indigo-700 tabular-nums">
+                          ${item.fobPerPieceUsd.toFixed(2)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">{item.styleName}</p>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickApprove(item.id)}
+                          className="flex-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                        >
+                          Approve &amp; Lock
+                        </button>
+                        <Link
+                          href={`/dashboard/costing/${item.id}`}
+                          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Review
+                        </Link>
+                      </div>
+                    </div>
+                  ))
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </AppShell>
+  );
+}
