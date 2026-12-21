@@ -5,53 +5,72 @@ import {
   calculateCmPerDozen,
   calculateCostingSummary,
   calculateKnitFabricConsumption,
+  calculateOrderTotalUsd,
   calculateReverseTargetFob,
   calculateWovenFabricConsumption,
+  formatBdt,
+  formatUsd,
+  round4,
 } from '../lib/costingEngine';
+import { NT_SS27_104_V11_PARAMS } from '../lib/canonicalStyles';
 
 export function DemoCostingPreview() {
+  const p = NT_SS27_104_V11_PARAMS;
+  const defaultTrimsPerDz = round4(
+    p.trims.reduce(
+      (sum, t) => sum + t.consumptionPerPc * (1 + t.wastagePct / 100) * t.unitPrice * 12,
+      0
+    )
+  );
+  const defaultOtherPerDz = round4(p.otherCosts.reduce((sum, o) => sum + o.amountPerPc * 12, 0));
+
   const [fabricMode, setFabricMode] = useState<'KNIT' | 'WOVEN'>('KNIT');
-  const [bodyLength, setBodyLength] = useState(72);
-  const [sleeveLength, setSleeveLength] = useState(24);
-  const [halfChest, setHalfChest] = useState(54);
-  const [gsm, setGsm] = useState(180);
+  const [bodyLength, setBodyLength] = useState(p.bodySpec.bodyLength);
+  const [sleeveLength, setSleeveLength] = useState(p.bodySpec.sleeveLength);
+  const [halfChest, setHalfChest] = useState(p.bodySpec.halfChest);
+  const [gsm, setGsm] = useState(p.bodySpec.gsm);
   const [fabricWidthInch, setFabricWidthInch] = useState(58);
-  const [wastagePct, setWastagePct] = useState(6);
-  const [fabricUnitPrice, setFabricUnitPrice] = useState(5.4);
-  const [trimsPerDozenUsd, setTrimsPerDozenUsd] = useState(1.62);
-  const [smvMinutes, setSmvMinutes] = useState(8.5);
-  const [cpmBdt, setCpmBdt] = useState(9.0);
-  const [efficiencyPct, setEfficiencyPct] = useState(65);
-  const [exchangeRate, setExchangeRate] = useState(120);
-  const [profitMarginPct, setProfitMarginPct] = useState(15);
-  const [targetFobUsd, setTargetFobUsd] = useState(3.4);
+  const [wastagePct, setWastagePct] = useState(p.bodySpec.wastagePct);
+  const [fabricUnitPrice, setFabricUnitPrice] = useState(p.bodySpec.unitPrice);
+  const [trimsPerDozenUsd, setTrimsPerDozenUsd] = useState(defaultTrimsPerDz);
+  const [smvMinutes, setSmvMinutes] = useState(p.smv);
+  const [cpmBdt, setCpmBdt] = useState(p.costPerMinuteBdt);
+  const [efficiencyPct, setEfficiencyPct] = useState(p.efficiencyPct);
+  const [exchangeRate, setExchangeRate] = useState(p.exchangeRate);
+  const [profitMarginPct, setProfitMarginPct] = useState(p.profitMarginPct);
+  const [targetFobUsd, setTargetFobUsd] = useState(p.targetFobPrice);
 
   const computed = useMemo(() => {
     const safeRate = Math.max(exchangeRate, 1);
     const safeEff = Math.max(efficiencyPct, 1);
     const safeWidth = Math.max(fabricWidthInch, 1);
 
-    const fabricConsumption =
+    const bodyConsumption =
       fabricMode === 'KNIT'
         ? calculateKnitFabricConsumption({
             bodyLength,
             sleeveLength,
-            lengthAllowance: 4,
+            lengthAllowance: p.bodySpec.lengthAllowance,
             halfChest,
-            chestAllowance: 3,
+            chestAllowance: p.bodySpec.chestAllowance,
             gsm,
             wastagePct,
           }).kgPerDozen
         : calculateWovenFabricConsumption({
             bodyLength,
-            lengthAllowance: 4,
+            lengthAllowance: p.bodySpec.lengthAllowance,
             halfChest,
-            chestAllowance: 3,
+            chestAllowance: p.bodySpec.chestAllowance,
             fabricWidthInch: safeWidth,
             wastagePct,
           }).ydsPerDozen;
 
-    const fabricCostPerDozenUsd = fabricConsumption * fabricUnitPrice;
+    const ribCostPerDozen =
+      fabricMode === 'KNIT'
+        ? round4(calculateKnitFabricConsumption(p.ribSpec).kgPerDozen * p.ribSpec.unitPrice)
+        : 0;
+
+    const fabricCostPerDozenUsd = round4(bodyConsumption * fabricUnitPrice + ribCostPerDozen);
     const cm = calculateCmPerDozen(
       {
         smvMinutes,
@@ -65,8 +84,8 @@ export function DemoCostingPreview() {
       fabricCostPerDozenUsd,
       trimsCostPerDozenUsd: trimsPerDozenUsd,
       cmCostPerDozenBdt: cm.cmPerDozenBdt,
-      otherCostPerDozenUsd: 2.4,
-      commercialCostPct: 2.5,
+      otherCostPerDozenUsd: defaultOtherPerDz,
+      commercialCostPct: p.commercialCostPct,
       profitMarginPct,
       exchangeRateBdtPerUsd: safeRate,
     });
@@ -77,12 +96,15 @@ export function DemoCostingPreview() {
       exchangeRateBdtPerUsd: safeRate,
     });
 
+    const orderTotalUsd = calculateOrderTotalUsd(summary.fobPerPieceUsd, p.orderQuantity);
+
     return {
-      fabricConsumption,
+      fabricConsumption: bodyConsumption,
       fabricUnitLabel: fabricMode === 'KNIT' ? 'kg/dz' : 'yds/dz',
       cmPerDozenBdt: cm.cmPerDozenBdt,
       summary,
       reverse,
+      orderTotalUsd,
     };
   }, [
     fabricMode,
@@ -100,6 +122,12 @@ export function DemoCostingPreview() {
     exchangeRate,
     profitMarginPct,
     targetFobUsd,
+    p.bodySpec.lengthAllowance,
+    p.bodySpec.chestAllowance,
+    p.ribSpec,
+    p.commercialCostPct,
+    p.orderQuantity,
+    defaultOtherPerDz,
   ]);
 
   return (
@@ -110,7 +138,7 @@ export function DemoCostingPreview() {
             Live Costing Engine Preview
           </p>
           <p className="text-sm text-slate-200">
-            Powered directly by <code className="text-indigo-200">costingEngine.ts</code>
+            Baseline: {p.styleNumber} ({p.season}) • {p.orderQuantity.toLocaleString()} pcs
           </p>
         </div>
         <div className="inline-flex rounded-lg bg-slate-800 p-1 text-xs font-medium">
@@ -283,7 +311,7 @@ export function DemoCostingPreview() {
         <div className="lg:col-span-5 bg-slate-50 p-5 flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Fabric Consumption</span>
+              <span className="text-slate-600">Body Fabric Consumption</span>
               <span className="font-semibold text-slate-900 tabular-nums">
                 {computed.fabricConsumption.toFixed(4)} {computed.fabricUnitLabel}
               </span>
@@ -291,23 +319,34 @@ export function DemoCostingPreview() {
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-600">CM / Dozen (BDT)</span>
               <span className="font-semibold text-slate-900 tabular-nums">
-                ৳{computed.cmPerDozenBdt.toFixed(2)}
+                {formatBdt(computed.cmPerDozenBdt)}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-600">Total Dozen Cost</span>
               <span className="font-semibold text-slate-900 tabular-nums">
-                ${computed.summary.totalDozenCostUsd.toFixed(2)} (৳{computed.summary.totalDozenCostBdt.toFixed(0)})
+                {formatUsd(computed.summary.totalDozenCostUsd)} ({formatBdt(computed.summary.totalDozenCostBdt, 0)})
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-slate-600">Order Total ({p.orderQuantity.toLocaleString()} pcs)</span>
+              <span className="font-semibold text-slate-900 tabular-nums">
+                {formatUsd(computed.orderTotalUsd)}
               </span>
             </div>
             <div className="border-t border-slate-200 pt-3 flex items-baseline justify-between">
-              <span className="text-sm font-semibold text-slate-800">Calculated FOB / pc</span>
+              <div>
+                <span className="text-sm font-semibold text-slate-800 block">Calculated FOB / pc</span>
+                <span className="text-xs text-emerald-700 font-medium tabular-nums">
+                  Net Margin: {computed.summary.netMarginPct.toFixed(2)}%
+                </span>
+              </div>
               <div className="text-right">
                 <p className="text-2xl font-bold text-indigo-700 tabular-nums">
-                  ${computed.summary.fobPerPieceUsd.toFixed(2)}
+                  {formatUsd(computed.summary.fobPerPieceUsd)}
                 </p>
                 <p className="text-xs text-slate-500 tabular-nums">
-                  ৳{computed.summary.fobPerPieceBdt.toFixed(2)} / pc
+                  {formatBdt(computed.summary.fobPerPieceBdt)} / pc
                 </p>
               </div>
             </div>
@@ -321,15 +360,15 @@ export function DemoCostingPreview() {
             }`}
           >
             <div className="flex items-center justify-between font-semibold">
-              <span>At Target FOB ${computed.reverse.targetFobPerPieceUsd.toFixed(2)}/pc</span>
+              <span>At Target FOB {formatUsd(computed.reverse.targetFobPerPieceUsd)}/pc</span>
               <span className="tabular-nums">
                 Net Margin: {computed.reverse.netMarginPct.toFixed(2)}%
               </span>
             </div>
             <p className="mt-1 tabular-nums opacity-85">
-              {computed.reverse.isProfitable ? 'Profit' : 'Deficit'}: $
-              {computed.reverse.netMarginAmountPerPieceUsd.toFixed(4)}/pc (৳
-              {computed.reverse.netMarginAmountPerPieceBdt.toFixed(2)})
+              {computed.reverse.isProfitable ? 'Profit' : 'Deficit'}:{' '}
+              {formatUsd(computed.reverse.netMarginAmountPerPieceUsd, 4)}/pc (
+              {formatBdt(computed.reverse.netMarginAmountPerPieceBdt)})
             </p>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Document, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { calculateOrderTotalUsd, formatBdt, formatUsd } from '../lib/costingEngine';
 
 export interface QuotationPdfPayload {
   organizationName: string;
@@ -118,12 +119,14 @@ const styles = StyleSheet.create({
     borderTopColor: '#94a3b8',
     paddingTop: 6,
     marginTop: 6,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: 'bold',
   },
 });
 
 export function QuotationPdfDocument({ data }: { data: QuotationPdfPayload }) {
+  const orderTotalUsd = calculateOrderTotalUsd(data.fobPerPieceUsd, data.orderQuantity);
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -135,7 +138,7 @@ export function QuotationPdfDocument({ data }: { data: QuotationPdfPayload }) {
           <View>
             <Text style={styles.value}>Style: {data.styleNumber}</Text>
             <Text style={styles.subtitle}>
-              Version {data.versionLabel} ({data.approvalStatus})
+              Version {data.versionLabel} ({data.approvalStatus.replaceAll('_', ' ')})
             </Text>
           </View>
         </View>
@@ -156,8 +159,10 @@ export function QuotationPdfDocument({ data }: { data: QuotationPdfPayload }) {
             </Text>
           </View>
           <View style={styles.metaCol}>
-            <Text style={styles.label}>Generated</Text>
-            <Text style={styles.value}>{data.generatedAt}</Text>
+            <Text style={styles.label}>Order Value / Generated</Text>
+            <Text style={styles.value}>
+              {formatUsd(orderTotalUsd)} ({data.generatedAt})
+            </Text>
           </View>
         </View>
 
@@ -182,24 +187,24 @@ export function QuotationPdfDocument({ data }: { data: QuotationPdfPayload }) {
         <View style={styles.summaryBox}>
           <View style={styles.summaryRow}>
             <Text>Fabric Cost / pc</Text>
-            <Text>${data.fabricCost.toFixed(4)}</Text>
+            <Text>{formatUsd(data.fabricCost, 4)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text>Trims &amp; Packaging / pc</Text>
-            <Text>${data.trimsCost.toFixed(4)}</Text>
+            <Text>{formatUsd(data.trimsCost, 4)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text>Cut &amp; Make (CM) / pc</Text>
-            <Text>${data.cmCost.toFixed(4)}</Text>
+            <Text>{formatUsd(data.cmCost, 4)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text>Wash / Print / Other / pc</Text>
-            <Text>${data.otherCost.toFixed(4)}</Text>
+            <Text>{formatUsd(data.otherCost, 4)}</Text>
           </View>
           <View style={styles.fobTotal}>
-            <Text>Quoted FOB / pc (Margin {data.netMarginPct.toFixed(2)}%)</Text>
+            <Text>Quoted FOB / pc (Net Margin {data.netMarginPct.toFixed(2)}%)</Text>
             <Text>
-              ${data.fobPerPieceUsd.toFixed(2)} (BDT {data.fobPerPieceBdt.toFixed(2)})
+              {formatUsd(data.fobPerPieceUsd)} ({formatBdt(data.fobPerPieceBdt)})
             </Text>
           </View>
         </View>

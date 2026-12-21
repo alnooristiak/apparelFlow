@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../lib/prisma';
-import { round2, round4 } from '../../../lib/costingEngine';
+import { calculateOrderTotalUsd, round2, round4 } from '../../../lib/costingEngine';
 import {
   ApiError,
   handleApiError,
@@ -53,9 +53,11 @@ async function loadSheetForReport(organizationId: string, costingSheetId: string
   const sheet = await prisma.costingSheet.findFirst({
     where: {
       organizationId,
-      ...(costingSheetId ? { id: costingSheetId } : {}),
+      ...(costingSheetId
+        ? { OR: [{ id: costingSheetId }, { styleNumber: costingSheetId }] }
+        : {}),
     },
-    orderBy: { updatedAt: 'desc' },
+    orderBy: costingSheetId ? undefined : { createdAt: 'asc' },
     include: {
       organization: { select: { id: true, name: true, slug: true, defaultCurrency: true } },
       buyer: true,
@@ -93,7 +95,7 @@ async function buildFobQuotationReport(organizationId: string, searchParams: URL
   }
 
   const fobPerPc = Number(version.fobPrice);
-  const totalOrderValue = round2(fobPerPc * sheet.orderQuantity);
+  const totalOrderValue = calculateOrderTotalUsd(fobPerPc, sheet.orderQuantity);
 
   return {
     reportType: 'FOB_COSTING_QUOTATION',

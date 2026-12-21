@@ -75,6 +75,14 @@ enum AuditAction {
   PERMISSION_CHANGE
 }
 
+enum CostingCommentKind {
+  NOTE
+  SUBMITTED
+  APPROVED
+  REJECTED
+  REVISION_REQUESTED
+}
+
 model Organization {
   id                  String   @id @default(cuid())
   name                String
@@ -91,6 +99,8 @@ model Organization {
   buyers          Buyer[]
   masterMaterials MasterMaterial[]
   costingSheets   CostingSheet[]
+  quoteLinks      BuyerQuoteLink[]
+  costingComments CostingComment[]
   auditLogs       AuditLog[]
 
   @@index([isActive])
@@ -133,6 +143,8 @@ model User {
   createdVersions     CostingVersion[]     @relation("VersionCreatedBy")
   approvedVersions    CostingVersion[]     @relation("VersionApprovedBy")
   uploadedAttachments TechPackAttachment[] @relation("AttachmentUploadedBy")
+  createdQuoteLinks   BuyerQuoteLink[]     @relation("QuoteLinkCreatedBy")
+  costingComments     CostingComment[]
   auditLogs           AuditLog[]
 
   @@index([organizationId, role])
@@ -211,6 +223,8 @@ model CostingSheet {
   versions            CostingVersion[]
   sizeRatios          SizeRatio[]
   techPackAttachments TechPackAttachment[]
+  quoteLinks          BuyerQuoteLink[]
+  comments            CostingComment[]
 
   @@unique([organizationId, styleNumber])
   @@index([organizationId, buyerId, status])
@@ -227,6 +241,8 @@ model CostingVersion {
   smv                    Decimal        @db.Decimal(10, 4)
   efficiencyPct          Decimal        @default(65.00) @db.Decimal(5, 2)
   costPerMinute          Decimal        @default(0.0800) @db.Decimal(10, 4)
+  exchangeRate           Decimal        @default(120.0000) @db.Decimal(10, 4)
+  commercialCostPct      Decimal        @default(0.00) @db.Decimal(5, 2)
   cmCost                 Decimal        @db.Decimal(12, 4)
   fabricCost             Decimal        @db.Decimal(12, 4)
   trimsCost              Decimal        @db.Decimal(12, 4)
@@ -243,12 +259,14 @@ model CostingVersion {
   createdAt              DateTime       @default(now())
   updatedAt              DateTime       @updatedAt
 
-  costingSheet CostingSheet @relation(fields: [costingSheetId], references: [id], onDelete: Cascade)
-  createdBy    User         @relation("VersionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  approvedBy   User?        @relation("VersionApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  costingSheet CostingSheet     @relation(fields: [costingSheetId], references: [id], onDelete: Cascade)
+  createdBy    User             @relation("VersionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy   User?            @relation("VersionApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
   fabricItems  FabricItem[]
   trimItems    TrimItem[]
   otherCosts   OtherCost[]
+  quoteLinks   BuyerQuoteLink[]
+  comments     CostingComment[]
 
   @@unique([costingSheetId, versionLabel])
   @@index([costingSheetId, approvalStatus])
@@ -375,4 +393,47 @@ model AuditLog {
   @@index([organizationId, createdAt])
   @@index([entityType, entityId])
   @@index([userId])
+}
+
+model BuyerQuoteLink {
+  id               String    @id @default(cuid())
+  token            String    @unique
+  organizationId   String
+  costingSheetId   String
+  costingVersionId String
+  createdById      String
+  recipientEmail   String?
+  deliveryTerms    String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  viewCount        Int       @default(0)
+  lastViewedAt     DateTime?
+  createdAt        DateTime  @default(now())
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  costingSheet   CostingSheet   @relation(fields: [costingSheetId], references: [id], onDelete: Cascade)
+  costingVersion CostingVersion @relation(fields: [costingVersionId], references: [id], onDelete: Cascade)
+  createdBy      User           @relation("QuoteLinkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([costingSheetId, expiresAt])
+  @@index([organizationId, createdAt])
+}
+
+model CostingComment {
+  id               String             @id @default(cuid())
+  organizationId   String
+  costingSheetId   String
+  costingVersionId String?
+  authorId         String
+  kind             CostingCommentKind @default(NOTE)
+  body             String
+  createdAt        DateTime           @default(now())
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  costingSheet   CostingSheet    @relation(fields: [costingSheetId], references: [id], onDelete: Cascade)
+  costingVersion CostingVersion? @relation(fields: [costingVersionId], references: [id], onDelete: SetNull)
+  author         User            @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([costingSheetId, createdAt])
+  @@index([costingVersionId])
 }

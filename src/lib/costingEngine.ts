@@ -234,17 +234,17 @@ export function calculateCostingSummary(input: CostingSummaryInput): CostingSumm
 
   const rawProfitPerDozenUsd = rawTotalDozenCostUsd * (input.profitMarginPct / 100);
   const rawTotalDozenFobUsd = rawTotalDozenCostUsd + rawProfitPerDozenUsd;
-  const rawTotalDozenFobBdt = rawTotalDozenFobUsd * input.exchangeRateBdtPerUsd;
 
   const rawFobPerPieceUsd = rawTotalDozenFobUsd / 12;
-  const rawFobPerPieceBdt = rawTotalDozenFobBdt / 12;
+  const quotedFobPerPieceUsd = round2(rawFobPerPieceUsd);
+  const quotedFobPerPieceBdt = round2(quotedFobPerPieceUsd * input.exchangeRateBdtPerUsd);
   const rawCostPerPieceUsd = rawTotalDozenCostUsd / 12;
   const rawCostPerPieceBdt = rawTotalDozenCostBdt / 12;
 
-  const rawNetMarginPerPieceUsd = rawFobPerPieceUsd - rawCostPerPieceUsd;
+  const rawNetMarginPerPieceUsd = quotedFobPerPieceUsd - rawCostPerPieceUsd;
   const rawNetMarginPerPieceBdt = rawNetMarginPerPieceUsd * input.exchangeRateBdtPerUsd;
   const rawNetMarginPct =
-    rawFobPerPieceUsd > 0 ? (rawNetMarginPerPieceUsd / rawFobPerPieceUsd) * 100 : 0;
+    quotedFobPerPieceUsd > 0 ? (rawNetMarginPerPieceUsd / quotedFobPerPieceUsd) * 100 : 0;
 
   return {
     cmCostPerDozenUsd: round4(rawCmPerDozenUsd),
@@ -253,16 +253,40 @@ export function calculateCostingSummary(input: CostingSummaryInput): CostingSumm
     totalDozenCostUsd: round4(rawTotalDozenCostUsd),
     totalDozenCostBdt: round2(rawTotalDozenCostBdt),
     profitAmountPerDozenUsd: round4(rawProfitPerDozenUsd),
-    totalDozenFobUsd: round4(rawTotalDozenFobUsd),
-    totalDozenFobBdt: round2(rawTotalDozenFobBdt),
-    fobPerPieceUsd: round4(rawFobPerPieceUsd),
-    fobPerPieceBdt: round2(rawFobPerPieceBdt),
+    totalDozenFobUsd: round2(quotedFobPerPieceUsd * 12),
+    totalDozenFobBdt: round2(quotedFobPerPieceUsd * 12 * input.exchangeRateBdtPerUsd),
+    fobPerPieceUsd: quotedFobPerPieceUsd,
+    fobPerPieceBdt: quotedFobPerPieceBdt,
     costPerPieceUsd: round4(rawCostPerPieceUsd),
     costPerPieceBdt: round2(rawCostPerPieceBdt),
     netMarginPerPieceUsd: round4(rawNetMarginPerPieceUsd),
     netMarginPerPieceBdt: round2(rawNetMarginPerPieceBdt),
     netMarginPct: round2(rawNetMarginPct),
   };
+}
+
+export function calculateOrderTotalUsd(fobPerPieceUsd: number, orderQuantity: number): number {
+  assertNonNegative('fobPerPieceUsd', fobPerPieceUsd);
+  assertNonNegative('orderQuantity', orderQuantity);
+  return round2(round2(fobPerPieceUsd) * orderQuantity);
+}
+
+export function formatUsd(amount: number, decimals = 2): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(safe);
+}
+
+export function formatBdt(amount: number, decimals = 2): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return `BDT ${new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(safe)}`;
 }
 
 /**

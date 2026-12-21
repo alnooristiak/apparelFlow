@@ -179,6 +179,8 @@ export async function POST(request: Request): Promise<NextResponse> {
           smv: computed.smv,
           efficiencyPct: computed.efficiencyPct,
           costPerMinute: computed.costPerMinuteUsd,
+          exchangeRate: computed.exchangeRate,
+          commercialCostPct: computed.commercialCostPct,
           cmCost: computed.cmCost,
           fabricCost: computed.fabricCost,
           trimsCost: computed.trimsCost,

@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from './prisma';
 import {
+  extractCookieFromHeader,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from './sessionToken';
+import {
   calculateCmPerDozen,
   calculateCostingSummary,
   calculateKnitFabricConsumption,
@@ -70,22 +75,33 @@ function toOrgAccessContext(org: {
 }
 
 /**
- * Resolves the authenticated user from request headers (`x-user-id` or `x-user-email`).
+ * Resolves the authenticated user from the signed HttpOnly session cookie.
+ * Header-based auth (`x-user-id` / `x-user-email`) is disabled unless ALLOW_HEADER_AUTH === 'true'.
  */
 export async function resolveRequestAuth(request: Request): Promise<RequestAuthContext> {
-  const userId = request.headers.get('x-user-id')?.trim();
-  const userEmail = request.headers.get('x-user-email')?.trim();
+  const rawCookie = extractCookieFromHeader(
+    request.headers.get('cookie'),
+    SESSION_COOKIE_NAME
+  );
+  const session = await verifySessionToken(rawCookie);
 
-  if (!userId && !userEmail) {
+  const allowHeaderAuth = process.env.ALLOW_HEADER_AUTH === 'true';
+  const headerUserId = allowHeaderAuth ? request.headers.get('x-user-id')?.trim() : undefined;
+  const headerUserEmail = allowHeaderAuth ? request.headers.get('x-user-email')?.trim() : undefined;
+
+  const lookupUserId = session?.userId ?? headerUserId;
+  const lookupEmail = !lookupUserId ? headerUserEmail : undefined;
+
+  if (!lookupUserId && !lookupEmail) {
     throw new ApiError(
-      'Authentication required. Provide x-user-id or x-user-email header.',
+      'Authentication required. Please sign in to access this endpoint.',
       'UNAUTHORIZED',
       401
     );
   }
 
   const user = await prisma.user.findUnique({
-    where: userId ? { id: userId } : { email: userEmail! },
+    where: lookupUserId ? { id: lookupUserId } : { email: lookupEmail! },
     include: {
       organization: {
         include: {
@@ -98,8 +114,8 @@ export async function resolveRequestAuth(request: Request): Promise<RequestAuthC
     },
   });
 
-  if (!user) {
-    throw new ApiError('Authenticated user not found.', 'UNAUTHORIZED', 401);
+  if (!user || !user.isActive) {
+    throw new ApiError('Authenticated user is missing or inactive.', 'UNAUTHORIZED', 401);
   }
 
   const actor: AuthActor = {
@@ -283,6 +299,8 @@ export interface ComputedCostingVersionPayload {
   smv: number;
   efficiencyPct: number;
   costPerMinuteUsd: number;
+  exchangeRate: number;
+  commercialCostPct: number;
   cmCost: number;
   fabricCost: number;
   trimsCost: number;
@@ -348,23 +366,43 @@ export function computeCostingVersionPayload(
 
   const computedFabrics = (input.fabricItems ?? []).map((item, idx) => {
     let consumptionPerPc = item.consumptionPerPc;
+    let grossConsumptionPerPc = item.consumptionPerPc;
     let unit = item.unit ?? 'KG';
     const wastagePct = item.wastagePct ?? (item.knitSpec?.wastagePct ?? item.wovenSpec?.wastagePct ?? 5);
 
     if (item.knitSpec) {
-      consumptionPerPc = calculateKnitFabricConsumption(item.knitSpec).kgPerPiece;
+      consumptionPerPc = calculateKnitFabricConsumption({
+        ...item.knitSpec,
+        wastagePct: 0,
+      }).kgPerPiece;
+      grossConsumptionPerPc = calculateKnitFabricConsumption({
+        ...item.knitSpec,
+        wastagePct,
+      }).kgPerPiece;
       unit = item.unit ?? 'KG';
     } else if (item.wovenSpec) {
-      consumptionPerPc = calculateWovenFabricConsumption(item.wovenSpec).ydsPerPiece;
+      consumptionPerPc = calculateWovenFabricConsumption({
+        ...item.wovenSpec,
+        wastagePct: 0,
+      }).ydsPerPiece;
+      grossConsumptionPerPc = calculateWovenFabricConsumption({
+        ...item.wovenSpec,
+        wastagePct,
+      }).ydsPerPiece;
       unit = item.unit ?? 'YDS';
     }
 
-    if (consumptionPerPc === undefined || !Number.isFinite(consumptionPerPc) || consumptionPerPc < 0) {
+    if (
+      consumptionPerPc === undefined ||
+      grossConsumptionPerPc === undefined ||
+      !Number.isFinite(consumptionPerPc) ||
+      consumptionPerPc < 0
+    ) {
       throw new ApiError(`Fabric item '${item.name}' requires valid consumptionPerPc.`, 'INVALID_FABRIC', 400);
     }
 
     const totalCost = item.knitSpec || item.wovenSpec
-      ? round4(consumptionPerPc * item.unitPrice)
+      ? round4(grossConsumptionPerPc * item.unitPrice)
       : round4(consumptionPerPc * (1 + wastagePct / 100) * item.unitPrice);
 
     return {
@@ -459,6 +497,8 @@ export function computeCostingVersionPayload(
     smv: round4(input.smv),
     efficiencyPct,
     costPerMinuteUsd: round4(costPerMinuteBdt / exchangeRateBdtPerUsd),
+    exchangeRate: round4(exchangeRateBdtPerUsd),
+    commercialCostPct: round4(commercialCostPct),
     cmCost: cmResult.cmPerPieceUsd ?? round4(cmResult.cmPerDozenBdt / 12 / exchangeRateBdtPerUsd),
     fabricCost: fabricCostPerPc,
     trimsCost: trimsCostPerPc,

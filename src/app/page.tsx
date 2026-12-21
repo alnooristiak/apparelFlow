@@ -68,6 +68,12 @@ export default function LandingPage() {
 
           <nav className="flex items-center gap-2 sm:gap-3">
             <Link
+              href="/login"
+              className="rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              Sign In
+            </Link>
+            <Link
               href="/super-admin"
               className="rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             >

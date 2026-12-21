@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   ApprovalStatus,
   AuditAction,
+  CostingCommentKind,
   CostingSheetStatus,
   MaterialCategory,
   Prisma,
@@ -11,6 +12,17 @@ import {
   TechPackFileType,
   UserRole,
 } from '@prisma/client';
+import {
+  calculateCmPerDozen,
+  calculateCostingSummary,
+  calculateKnitFabricConsumption,
+  round2,
+  round4,
+} from '../src/lib/costingEngine';
+import {
+  computeCanonicalNtSs27104V11,
+  NT_SS27_104_V11_PARAMS,
+} from '../src/lib/canonicalStyles';
 
 const prisma = new PrismaClient();
 
@@ -34,16 +46,8 @@ type SectionPermission = {
 type SectionPermissionsMap = Record<SectionKey, SectionPermission>;
 
 function hashDemoPassword(plainText: string): string {
-  // Deterministic SHA-256 digest for repeatable local seed records; replace with scrypt/argon2 in runtime auth.
+  // Deterministic SHA-256 digest for repeatable local seed records; verified alongside scrypt hashes in src/lib/auth.ts.
   return `sha256:${createHash('sha256').update(plainText).digest('hex')}`;
-}
-
-function round4(value: number): number {
-  return Math.round(value * 10000) / 10000;
-}
-
-function round2(value: number): number {
-  return Math.round(value * 100) / 100;
 }
 
 function buildPermissions(overrides: Partial<SectionPermissionsMap>): Prisma.InputJsonValue {
@@ -136,6 +140,68 @@ async function main(): Promise<void> {
         maxUsers: 100,
         maxCostingSheets: 5000,
         billingEmail: 'billing@apexknitwear.example',
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
+      },
+    });
+  }
+
+  // Additional Demo Organizations for Super Admin multi-tenant governance
+  const deltaOrg = await prisma.organization.upsert({
+    where: { slug: 'delta-denim-mills' },
+    update: {},
+    create: {
+      name: 'Delta Denim & Woven Mills',
+      slug: 'delta-denim-mills',
+      code: 'DELTA-02',
+      defaultCurrency: 'USD',
+      isActive: false,
+      allowedSectionsJson: ['costing', 'approvals', 'inventory', 'buyers'],
+    },
+  });
+  const existingDeltaSub = await prisma.subscription.findFirst({
+    where: { organizationId: deltaOrg.id },
+  });
+  if (!existingDeltaSub) {
+    await prisma.subscription.create({
+      data: {
+        organizationId: deltaOrg.id,
+        plan: SubscriptionPlan.GROWTH,
+        status: SubscriptionStatus.TRIAL,
+        maxUsers: 25,
+        maxCostingSheets: 500,
+        billingEmail: 'ops@deltadenim.example',
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
+        trialEndsAt: new Date('2027-01-15T00:00:00.000Z'),
+      },
+    });
+  }
+
+  const metroOrg = await prisma.organization.upsert({
+    where: { slug: 'metrostitch-apparels' },
+    update: {},
+    create: {
+      name: 'MetroStitch Apparels',
+      slug: 'metrostitch-apparels',
+      code: 'METRO-03',
+      defaultCurrency: 'USD',
+      isActive: true,
+      allowedSectionsJson: ['costing', 'buyers', 'reports'],
+    },
+  });
+  const existingMetroSub = await prisma.subscription.findFirst({
+    where: { organizationId: metroOrg.id },
+  });
+  if (!existingMetroSub) {
+    await prisma.subscription.create({
+      data: {
+        organizationId: metroOrg.id,
+        plan: SubscriptionPlan.STARTER,
+        status: SubscriptionStatus.ACTIVE,
+        maxUsers: 10,
+        maxCostingSheets: 100,
+        billingEmail: 'accounts@metrostitch.example',
         currentPeriodStart: periodStart,
         currentPeriodEnd: periodEnd,
       },
@@ -278,7 +344,7 @@ async function main(): Promise<void> {
     },
   });
 
-  await prisma.buyer.upsert({
+  const buyerMetro = await prisma.buyer.upsert({
     where: {
       organizationId_code: {
         organizationId: org.id,
@@ -478,7 +544,72 @@ async function main(): Promise<void> {
     });
   }
 
-  // Version v1.0 (Approved baseline)
+  // Version v1.0 (Approved baseline) via costingEngine
+  const v1BodyNetCons = calculateKnitFabricConsumption({
+    bodyLength: 74,
+    sleeveLength: 24,
+    lengthAllowance: 4,
+    halfChest: 56,
+    chestAllowance: 3,
+    gsm: 200,
+    wastagePct: 0,
+  });
+  const v1RibNetCons = calculateKnitFabricConsumption({
+    bodyLength: 14,
+    sleeveLength: 0,
+    lengthAllowance: 2,
+    halfChest: 22,
+    chestAllowance: 2,
+    gsm: 220,
+    wastagePct: 0,
+  });
+  const v1BodyCons = calculateKnitFabricConsumption({
+    bodyLength: 74,
+    sleeveLength: 24,
+    lengthAllowance: 4,
+    halfChest: 56,
+    chestAllowance: 3,
+    gsm: 200,
+    wastagePct: 6.5,
+  });
+  const v1RibCons = calculateKnitFabricConsumption({
+    bodyLength: 14,
+    sleeveLength: 0,
+    lengthAllowance: 2,
+    halfChest: 22,
+    chestAllowance: 2,
+    gsm: 220,
+    wastagePct: 5.0,
+  });
+  const v1BodyCost = round4(v1BodyCons.kgPerPiece * 5.4);
+  const v1RibCost = round4(v1RibCons.kgPerPiece * 6.1);
+  const v1FabricCost = round4(v1BodyCost + v1RibCost);
+
+  const v1ThreadCost = calcLineCost(0.04, 2.0, 1.35);
+  const v1LabelCost = calcLineCost(1.0, 3.0, 0.045);
+  const v1PolyCost = calcLineCost(1.0, 2.0, 0.032);
+  const v1TrimsCost = round4(v1ThreadCost + v1LabelCost + v1PolyCost);
+
+  const v1WashCost = 0.22;
+  const v1PrintCost = 0.18;
+  const v1OtherCost = round4(v1WashCost + v1PrintCost);
+
+  const v1Smv = 8.5;
+  const v1Eff = 65.0;
+  const v1Cm = calculateCmPerDozen(
+    { smvMinutes: v1Smv, costPerMinuteBdt: 9.0, lineEfficiencyPct: v1Eff },
+    120
+  );
+  const v1Summary = calculateCostingSummary({
+    fabricCostPerDozenUsd: round4(v1FabricCost * 12),
+    trimsCostPerDozenUsd: round4(v1TrimsCost * 12),
+    cmCostPerDozenBdt: v1Cm.cmPerDozenBdt,
+    otherCostPerDozenUsd: round4(v1OtherCost * 12),
+    commercialCostPct: 2.0,
+    profitMarginPct: 15.0,
+    exchangeRateBdtPerUsd: 120,
+  });
+
   const existingV1 = await prisma.costingVersion.findUnique({
     where: {
       costingSheetId_versionLabel: {
@@ -488,32 +619,27 @@ async function main(): Promise<void> {
     },
   });
 
-  if (!existingV1) {
-    const v1BodyCost = calcLineCost(0.24, 6.0, 5.4);
-    const v1RibCost = calcLineCost(0.025, 5.0, 6.1);
-    const v1FabricCost = round4(v1BodyCost + v1RibCost);
-
-    const v1ThreadCost = calcLineCost(0.04, 2.0, 1.35);
-    const v1LabelCost = calcLineCost(1.0, 3.0, 0.045);
-    const v1PolyCost = calcLineCost(1.0, 2.0, 0.032);
-    const v1TrimsCost = round4(v1ThreadCost + v1LabelCost + v1PolyCost);
-
-    const v1WashCost = 0.22;
-    const v1PrintCost = 0.18;
-    const v1OtherCost = round4(v1WashCost + v1PrintCost);
-
-    const v1Smv = 8.5;
-    const v1Eff = 65.0;
-    const v1Cpm = 0.075;
-    const v1CmCost = round4((v1Smv * v1Cpm) / (v1Eff / 100));
-
-    const v1TotalMfg = round4(v1FabricCost + v1TrimsCost + v1CmCost + v1OtherCost);
-    const v1MarginPct = 15.0;
-    const v1Fob = round4(v1TotalMfg * (1 + v1MarginPct / 100));
-    const v1NetMarginAmt = round4(v1Fob - v1TotalMfg);
-    const v1NetMarginPct = round2((v1NetMarginAmt / v1Fob) * 100);
-
-    const v1 = await prisma.costingVersion.create({
+  const v1 = existingV1
+    ? await prisma.costingVersion.update({
+        where: { id: existingV1.id },
+        data: {
+          smv: v1Smv,
+          efficiencyPct: v1Eff,
+          costPerMinute: 0.075,
+          exchangeRate: 120,
+          commercialCostPct: 2.0,
+          cmCost: v1Cm.cmPerPieceUsd ?? 0,
+          fabricCost: v1FabricCost,
+          trimsCost: v1TrimsCost,
+          otherCost: v1OtherCost,
+          totalManufacturingCost: v1Summary.costPerPieceUsd,
+          marginPct: 15.0,
+          netMarginAmount: v1Summary.netMarginPerPieceUsd,
+          netMarginPct: v1Summary.netMarginPct,
+          fobPrice: v1Summary.fobPerPieceUsd,
+        },
+      })
+    : await prisma.costingVersion.create({
       data: {
         costingSheetId: sheet.id,
         versionLabel: 'v1.0',
@@ -525,16 +651,18 @@ async function main(): Promise<void> {
         isLocked: true,
         smv: v1Smv,
         efficiencyPct: v1Eff,
-        costPerMinute: v1Cpm,
-        cmCost: v1CmCost,
+        costPerMinute: 0.075,
+        exchangeRate: 120,
+        commercialCostPct: 2.0,
+        cmCost: v1Cm.cmPerPieceUsd ?? 0,
         fabricCost: v1FabricCost,
         trimsCost: v1TrimsCost,
         otherCost: v1OtherCost,
-        totalManufacturingCost: v1TotalMfg,
-        marginPct: v1MarginPct,
-        netMarginAmount: v1NetMarginAmt,
-        netMarginPct: v1NetMarginPct,
-        fobPrice: v1Fob,
+        totalManufacturingCost: v1Summary.costPerPieceUsd,
+        marginPct: 15.0,
+        netMarginAmount: v1Summary.netMarginPerPieceUsd,
+        netMarginPct: v1Summary.netMarginPct,
+        fobPrice: v1Summary.fobPerPieceUsd,
         targetFobPrice: 3.6,
         fabricItems: {
           create: [
@@ -543,10 +671,10 @@ async function main(): Promise<void> {
               name: jerseyFabric.name,
               placement: 'Body & Sleeves',
               composition: jerseyFabric.composition,
-              gsm: jerseyFabric.gsm,
+              gsm: 200,
               unit: 'KG',
-              consumptionPerPc: 0.24,
-              wastagePct: 6.0,
+              consumptionPerPc: v1BodyNetCons.kgPerPiece,
+              wastagePct: 6.5,
               unitPrice: 5.4,
               totalCost: v1BodyCost,
               sortOrder: 1,
@@ -558,7 +686,7 @@ async function main(): Promise<void> {
               composition: ribFabric.composition,
               gsm: ribFabric.gsm,
               unit: 'KG',
-              consumptionPerPc: 0.025,
+              consumptionPerPc: v1RibNetCons.kgPerPiece,
               wastagePct: 5.0,
               unitPrice: 6.1,
               totalCost: v1RibCost,
@@ -626,47 +754,62 @@ async function main(): Promise<void> {
       },
     });
 
-    // Version v1.1 (Pending approval after SMV & fabric optimization)
-    const v2BodyCost = calcLineCost(0.228, 5.5, 5.4);
-    const v2RibCost = calcLineCost(0.024, 5.0, 6.1);
-    const v2FabricCost = round4(v2BodyCost + v2RibCost);
+  // Version v1.1 (Canonical NT-SS27-104 numbers via costingEngine)
+  const canonicalV11 = computeCanonicalNtSs27104V11();
+  const existingV2 = await prisma.costingVersion.findUnique({
+    where: {
+      costingSheetId_versionLabel: {
+        costingSheetId: sheet.id,
+        versionLabel: 'v1.1',
+      },
+    },
+  });
 
-    const v2TrimsCost = v1TrimsCost;
-    const v2OtherCost = round4(0.2 + 0.18);
-
-    const v2Smv = 7.9;
-    const v2Eff = 68.0;
-    const v2Cpm = 0.075;
-    const v2CmCost = round4((v2Smv * v2Cpm) / (v2Eff / 100));
-
-    const v2TotalMfg = round4(v2FabricCost + v2TrimsCost + v2CmCost + v2OtherCost);
-    const v2MarginPct = 16.0;
-    const v2Fob = round4(v2TotalMfg * (1 + v2MarginPct / 100));
-    const v2NetMarginAmt = round4(v2Fob - v2TotalMfg);
-    const v2NetMarginPct = round2((v2NetMarginAmt / v2Fob) * 100);
-
-    const v2 = await prisma.costingVersion.create({
+  const v2 = existingV2
+    ? await prisma.costingVersion.update({
+        where: { id: existingV2.id },
+        data: {
+          smv: NT_SS27_104_V11_PARAMS.smv,
+          efficiencyPct: NT_SS27_104_V11_PARAMS.efficiencyPct,
+          costPerMinute: round4(NT_SS27_104_V11_PARAMS.costPerMinuteBdt / NT_SS27_104_V11_PARAMS.exchangeRate),
+          exchangeRate: NT_SS27_104_V11_PARAMS.exchangeRate,
+          commercialCostPct: NT_SS27_104_V11_PARAMS.commercialCostPct,
+          cmCost: canonicalV11.cm.cmPerPieceUsd ?? 0,
+          fabricCost: canonicalV11.fabricCostPerPc,
+          trimsCost: canonicalV11.trimsCostPerPc,
+          otherCost: canonicalV11.otherCostPerPc,
+          totalManufacturingCost: canonicalV11.summary.costPerPieceUsd,
+          marginPct: NT_SS27_104_V11_PARAMS.profitMarginPct,
+          netMarginAmount: canonicalV11.summary.netMarginPerPieceUsd,
+          netMarginPct: canonicalV11.summary.netMarginPct,
+          fobPrice: canonicalV11.summary.fobPerPieceUsd,
+          targetFobPrice: NT_SS27_104_V11_PARAMS.targetFobPrice,
+        },
+      })
+    : await prisma.costingVersion.create({
       data: {
         costingSheetId: sheet.id,
         versionLabel: 'v1.1',
-        changeReason: 'CAD marker optimization reduced body consumption to 0.228 kg and improved line efficiency to 68%',
+        changeReason: 'CAD marker optimization reduced wastage to 5.5% and improved line efficiency to 68%',
         approvalStatus: ApprovalStatus.PENDING_APPROVAL,
-        createdById: costingAdmin.id,
+        createdById: merchandiser.id,
         approvedById: null,
         isLocked: false,
-        smv: v2Smv,
-        efficiencyPct: v2Eff,
-        costPerMinute: v2Cpm,
-        cmCost: v2CmCost,
-        fabricCost: v2FabricCost,
-        trimsCost: v2TrimsCost,
-        otherCost: v2OtherCost,
-        totalManufacturingCost: v2TotalMfg,
-        marginPct: v2MarginPct,
-        netMarginAmount: v2NetMarginAmt,
-        netMarginPct: v2NetMarginPct,
-        fobPrice: v2Fob,
-        targetFobPrice: 3.45,
+        smv: NT_SS27_104_V11_PARAMS.smv,
+        efficiencyPct: NT_SS27_104_V11_PARAMS.efficiencyPct,
+        costPerMinute: round4(NT_SS27_104_V11_PARAMS.costPerMinuteBdt / NT_SS27_104_V11_PARAMS.exchangeRate),
+        exchangeRate: NT_SS27_104_V11_PARAMS.exchangeRate,
+        commercialCostPct: NT_SS27_104_V11_PARAMS.commercialCostPct,
+        cmCost: canonicalV11.cm.cmPerPieceUsd ?? 0,
+        fabricCost: canonicalV11.fabricCostPerPc,
+        trimsCost: canonicalV11.trimsCostPerPc,
+        otherCost: canonicalV11.otherCostPerPc,
+        totalManufacturingCost: canonicalV11.summary.costPerPieceUsd,
+        marginPct: NT_SS27_104_V11_PARAMS.profitMarginPct,
+        netMarginAmount: canonicalV11.summary.netMarginPerPieceUsd,
+        netMarginPct: canonicalV11.summary.netMarginPct,
+        fobPrice: canonicalV11.summary.fobPerPieceUsd,
+        targetFobPrice: NT_SS27_104_V11_PARAMS.targetFobPrice,
         fabricItems: {
           create: [
             {
@@ -674,12 +817,12 @@ async function main(): Promise<void> {
               name: jerseyFabric.name,
               placement: 'Body & Sleeves',
               composition: jerseyFabric.composition,
-              gsm: jerseyFabric.gsm,
+              gsm: NT_SS27_104_V11_PARAMS.bodySpec.gsm,
               unit: 'KG',
-              consumptionPerPc: 0.228,
-              wastagePct: 5.5,
-              unitPrice: 5.4,
-              totalCost: v2BodyCost,
+              consumptionPerPc: canonicalV11.bodyNetCons.kgPerPiece,
+              wastagePct: NT_SS27_104_V11_PARAMS.bodySpec.wastagePct,
+              unitPrice: NT_SS27_104_V11_PARAMS.bodySpec.unitPrice,
+              totalCost: canonicalV11.bodyCostPerPc,
               remarks: 'Updated from CAD marker v2',
               sortOrder: 1,
             },
@@ -688,81 +831,90 @@ async function main(): Promise<void> {
               name: ribFabric.name,
               placement: 'Neck Rib',
               composition: ribFabric.composition,
-              gsm: ribFabric.gsm,
+              gsm: NT_SS27_104_V11_PARAMS.ribSpec.gsm,
               unit: 'KG',
-              consumptionPerPc: 0.024,
-              wastagePct: 5.0,
-              unitPrice: 6.1,
-              totalCost: v2RibCost,
+              consumptionPerPc: canonicalV11.ribNetCons.kgPerPiece,
+              wastagePct: NT_SS27_104_V11_PARAMS.ribSpec.wastagePct,
+              unitPrice: NT_SS27_104_V11_PARAMS.ribSpec.unitPrice,
+              totalCost: canonicalV11.ribCostPerPc,
               sortOrder: 2,
             },
           ],
         },
         trimItems: {
-          create: [
-            {
-              masterMaterialId: threadTrim.id,
-              name: threadTrim.name,
-              category: 'Sewing Thread',
-              unit: 'CONE',
-              consumptionPerPc: 0.04,
-              wastagePct: 2.0,
-              unitPrice: 1.35,
-              totalCost: v1ThreadCost,
-              sortOrder: 1,
-            },
-            {
-              masterMaterialId: labelTrim.id,
-              name: labelTrim.name,
-              category: 'Labels',
-              unit: 'PCS',
-              consumptionPerPc: 1.0,
-              wastagePct: 3.0,
-              unitPrice: 0.045,
-              totalCost: v1LabelCost,
-              sortOrder: 2,
-            },
-            {
-              masterMaterialId: polybagTrim.id,
-              name: polybagTrim.name,
-              category: 'Packaging',
-              unit: 'PCS',
-              consumptionPerPc: 1.0,
-              wastagePct: 2.0,
-              unitPrice: 0.032,
-              totalCost: v1PolyCost,
-              sortOrder: 3,
-            },
-          ],
+          create: canonicalV11.trimsComputed.map((t, idx) => ({
+            masterMaterialId:
+              t.sku === 'TRM-THR-402'
+                ? threadTrim.id
+                : t.sku === 'TRM-LBL-MAIN'
+                  ? labelTrim.id
+                  : polybagTrim.id,
+            name: t.name,
+            category: t.category,
+            unit: t.unit,
+            consumptionPerPc: t.consumptionPerPc,
+            wastagePct: t.wastagePct,
+            unitPrice: t.unitPrice,
+            totalCost: t.costPerPc,
+            sortOrder: idx + 1,
+          })),
         },
         otherCosts: {
-          create: [
-            {
-              category: 'Garment Wash',
-              description: 'Enzyme silicone bio-wash (bulk discount)',
-              calculationType: 'FIXED_PER_PC',
-              rate: 0.2,
-              amountPerPc: 0.2,
-              sortOrder: 1,
-            },
-            {
-              category: 'Chest Print',
-              description: '2-color water-based screen print',
-              calculationType: 'FIXED_PER_PC',
-              rate: 0.18,
-              amountPerPc: 0.18,
-              sortOrder: 2,
-            },
-          ],
+          create: NT_SS27_104_V11_PARAMS.otherCosts.map((o, idx) => ({
+            category: o.category,
+            description: o.description,
+            calculationType: 'FIXED_PER_PC',
+            rate: o.amountPerPc,
+            amountPerPc: o.amountPerPc,
+            sortOrder: idx + 1,
+          })),
         },
       },
     });
 
-    await prisma.costingSheet.update({
-      where: { id: sheet.id },
-      data: { currentVersionId: v2.id },
-    });
+  await prisma.costingSheet.update({
+    where: { id: sheet.id },
+    data: { currentVersionId: v2.id, season: 'SS27', orderQuantity: NT_SS27_104_V11_PARAMS.orderQuantity },
+  });
 
+  if (existingV2) {
+    await prisma.fabricItem.deleteMany({ where: { costingVersionId: v2.id } });
+    await prisma.fabricItem.createMany({
+      data: [
+        {
+          costingVersionId: v2.id,
+          masterMaterialId: jerseyFabric.id,
+          name: jerseyFabric.name,
+          placement: 'Body & Sleeves',
+          composition: jerseyFabric.composition,
+          gsm: NT_SS27_104_V11_PARAMS.bodySpec.gsm,
+          unit: 'KG',
+          consumptionPerPc: canonicalV11.bodyNetCons.kgPerPiece,
+          wastagePct: NT_SS27_104_V11_PARAMS.bodySpec.wastagePct,
+          unitPrice: NT_SS27_104_V11_PARAMS.bodySpec.unitPrice,
+          totalCost: canonicalV11.bodyCostPerPc,
+          remarks: 'Updated from CAD marker v2',
+          sortOrder: 1,
+        },
+        {
+          costingVersionId: v2.id,
+          masterMaterialId: ribFabric.id,
+          name: ribFabric.name,
+          placement: 'Neck Rib',
+          composition: ribFabric.composition,
+          gsm: NT_SS27_104_V11_PARAMS.ribSpec.gsm,
+          unit: 'KG',
+          consumptionPerPc: canonicalV11.ribNetCons.kgPerPiece,
+          wastagePct: NT_SS27_104_V11_PARAMS.ribSpec.wastagePct,
+          unitPrice: NT_SS27_104_V11_PARAMS.ribSpec.unitPrice,
+          totalCost: canonicalV11.ribCostPerPc,
+          sortOrder: 2,
+        },
+      ],
+    });
+  }
+
+  if (!existingV1) {
     // 8. Tech Pack Attachment
     await prisma.techPackAttachment.create({
       data: {
@@ -777,7 +929,28 @@ async function main(): Promise<void> {
       },
     });
 
-    // 9. Audit Logs
+    // 9. Audit Logs + Initial Comments + Sample Approved Buyer Quote Link
+    await prisma.costingComment.createMany({
+      data: [
+        {
+          organizationId: org.id,
+          costingSheetId: sheet.id,
+          costingVersionId: v1.id,
+          authorId: approvalAdmin.id,
+          kind: CostingCommentKind.APPROVED,
+          body: 'Approved baseline v1.0 for initial buyer proto presentation.',
+        },
+        {
+          organizationId: org.id,
+          costingSheetId: sheet.id,
+          costingVersionId: v2.id,
+          authorId: merchandiser.id,
+          kind: CostingCommentKind.SUBMITTED,
+          body: 'Submitted v1.1 after CAD marker optimization; targets $3.39 FOB.',
+        },
+      ],
+    });
+
     await prisma.auditLog.createMany({
       data: [
         {
@@ -804,7 +977,7 @@ async function main(): Promise<void> {
           entityId: v1.id,
           action: AuditAction.APPROVE,
           summary: 'Approved NT-SS27-104 v1.0 baseline costing',
-          afterJson: { approvalStatus: 'APPROVED', fobPrice: v1Fob },
+          afterJson: { approvalStatus: 'APPROVED', fobPrice: v1Summary.fobPerPieceUsd },
         },
         {
           organizationId: org.id,
@@ -813,10 +986,226 @@ async function main(): Promise<void> {
           entityId: v2.id,
           action: AuditAction.SUBMIT_APPROVAL,
           summary: 'Submitted NT-SS27-104 v1.1 after CAD marker optimization',
-          afterJson: { approvalStatus: 'PENDING_APPROVAL', fobPrice: v2Fob },
+          afterJson: { approvalStatus: 'PENDING_APPROVAL', fobPrice: canonicalV11.summary.fobPerPieceUsd },
         },
       ],
     });
+  }
+
+  // Ensure an approved BuyerQuoteLink exists for NT-SS27-104 v1.0
+  await prisma.buyerQuoteLink.upsert({
+    where: { token: 'demo-nt-ss27-104-approved' },
+    update: {},
+    create: {
+      token: 'demo-nt-ss27-104-approved',
+      organizationId: org.id,
+      costingSheetId: sheet.id,
+      costingVersionId: v1.id,
+      createdById: approvalAdmin.id,
+      recipientEmail: 'sourcing@nordthread.example',
+      deliveryTerms: NT_SS27_104_V11_PARAMS.deliveryTerms,
+      expiresAt: new Date('2027-06-30T23:59:59.000Z'),
+    },
+  });
+
+  // 10. Additional portfolio styles computed through costingEngine.ts
+  const extraStyles = [
+    {
+      styleNumber: 'MW-AW26-208',
+      styleName: 'Metro Heavy Fleece Zip Hoodie',
+      buyerId: buyerMetro.id,
+      season: 'AW26',
+      garmentType: 'Mens Full-Zip Hoodie',
+      orderQuantity: 8500,
+      status: CostingSheetStatus.LOCKED,
+      approvalStatus: ApprovalStatus.APPROVED,
+      isLocked: true,
+      approvedById: approvalAdmin.id,
+      rejectionReason: null as string | null,
+      fabricCostPerPc: 4.18,
+      trimsCostPerPc: 0.92,
+      otherCostPerPc: 0.45,
+      smv: 18.5,
+      efficiencyPct: 64,
+      marginPct: 18.0,
+      fobTarget: 8.85,
+    },
+    {
+      styleNumber: 'NT-SS27-119',
+      styleName: 'Relaxed Poplin Oxford Shirt',
+      buyerId: buyerNord.id,
+      season: 'SS27',
+      garmentType: 'Mens Woven Shirt',
+      orderQuantity: 6000,
+      status: CostingSheetStatus.ACTIVE,
+      approvalStatus: ApprovalStatus.DRAFT,
+      isLocked: false,
+      approvedById: null as string | null,
+      rejectionReason: null as string | null,
+      fabricCostPerPc: 2.86,
+      trimsCostPerPc: 0.54,
+      otherCostPerPc: 0.32,
+      smv: 16.0,
+      efficiencyPct: 62,
+      marginPct: 14.0,
+      fobTarget: 6.5,
+    },
+    {
+      styleNumber: 'MW-SS27-305',
+      styleName: 'Pique Knit Polo Classic',
+      buyerId: buyerMetro.id,
+      season: 'SS27',
+      garmentType: 'Mens Polo Shirt',
+      orderQuantity: 15000,
+      status: CostingSheetStatus.ACTIVE,
+      approvalStatus: ApprovalStatus.REVISION_REQUESTED,
+      isLocked: false,
+      approvedById: approvalAdmin.id,
+      rejectionReason: 'Collar rib wastage (7%) exceeds factory standard; re-quote with 5% wastage and target CM at 68% efficiency.',
+      fabricCostPerPc: 2.18,
+      trimsCostPerPc: 0.44,
+      otherCostPerPc: 0.25,
+      smv: 11.2,
+      efficiencyPct: 64,
+      marginPct: 13.0,
+      fobTarget: 4.75,
+    },
+  ];
+
+  for (const extra of extraStyles) {
+    const cm = calculateCmPerDozen(
+      { smvMinutes: extra.smv, costPerMinuteBdt: 9.0, lineEfficiencyPct: extra.efficiencyPct },
+      120
+    );
+    const summary = calculateCostingSummary({
+      fabricCostPerDozenUsd: round4(extra.fabricCostPerPc * 12),
+      trimsCostPerDozenUsd: round4(extra.trimsCostPerPc * 12),
+      cmCostPerDozenBdt: cm.cmPerDozenBdt,
+      otherCostPerDozenUsd: round4(extra.otherCostPerPc * 12),
+      commercialCostPct: 2.0,
+      profitMarginPct: extra.marginPct,
+      exchangeRateBdtPerUsd: 120,
+    });
+
+    const existingExtra = await prisma.costingSheet.findUnique({
+      where: {
+        organizationId_styleNumber: {
+          organizationId: org.id,
+          styleNumber: extra.styleNumber,
+        },
+      },
+    });
+
+    if (!existingExtra) {
+      const createdSheet = await prisma.costingSheet.create({
+        data: {
+          organizationId: org.id,
+          buyerId: extra.buyerId,
+          styleNumber: extra.styleNumber,
+          styleName: extra.styleName,
+          season: extra.season,
+          garmentType: extra.garmentType,
+          orderQuantity: extra.orderQuantity,
+          currency: 'USD',
+          status: extra.status,
+          sizeRatios: {
+            create: [
+              { sizeCode: 'S', ratio: 1, quantity: Math.round(extra.orderQuantity / 6), sortOrder: 1 },
+              { sizeCode: 'M', ratio: 2, quantity: Math.round((extra.orderQuantity * 2) / 6), sortOrder: 2 },
+              { sizeCode: 'L', ratio: 2, quantity: Math.round((extra.orderQuantity * 2) / 6), sortOrder: 3 },
+              { sizeCode: 'XL', ratio: 1, quantity: Math.round(extra.orderQuantity / 6), sortOrder: 4 },
+            ],
+          },
+        },
+      });
+
+      const createdVer = await prisma.costingVersion.create({
+        data: {
+          costingSheetId: createdSheet.id,
+          versionLabel: 'v1.0',
+          changeReason: 'Initial style costing',
+          approvalStatus: extra.approvalStatus,
+          createdById: merchandiser.id,
+          approvedById: extra.approvedById,
+          approvedAt: extra.approvalStatus === ApprovalStatus.APPROVED ? new Date('2026-12-12T09:00:00.000Z') : null,
+          rejectionReason: extra.rejectionReason,
+          isLocked: extra.isLocked,
+          smv: extra.smv,
+          efficiencyPct: extra.efficiencyPct,
+          costPerMinute: 0.075,
+          exchangeRate: 120,
+          commercialCostPct: 2.0,
+          cmCost: cm.cmPerPieceUsd ?? 0,
+          fabricCost: extra.fabricCostPerPc,
+          trimsCost: extra.trimsCostPerPc,
+          otherCost: extra.otherCostPerPc,
+          totalManufacturingCost: summary.costPerPieceUsd,
+          marginPct: extra.marginPct,
+          netMarginAmount: summary.netMarginPerPieceUsd,
+          netMarginPct: summary.netMarginPct,
+          fobPrice: summary.fobPerPieceUsd,
+          targetFobPrice: extra.fobTarget,
+          fabricItems: {
+            create: [
+              {
+                name: `${extra.garmentType} Main Shell Fabric`,
+                placement: 'Body',
+                unit: 'KG',
+                consumptionPerPc: 0.35,
+                wastagePct: 5.0,
+                unitPrice: round4(extra.fabricCostPerPc / 0.3675),
+                totalCost: extra.fabricCostPerPc,
+                sortOrder: 1,
+              },
+            ],
+          },
+          trimItems: {
+            create: [
+              {
+                name: 'Standard Garment Trim Pack',
+                category: 'Trims',
+                unit: 'SET',
+                consumptionPerPc: 1,
+                wastagePct: 2.0,
+                unitPrice: round4(extra.trimsCostPerPc / 1.02),
+                totalCost: extra.trimsCostPerPc,
+                sortOrder: 1,
+              },
+            ],
+          },
+          otherCosts: {
+            create: [
+              {
+                category: 'Wash & Finishing',
+                description: 'Standard garment finishing',
+                calculationType: 'FIXED_PER_PC',
+                rate: extra.otherCostPerPc,
+                amountPerPc: extra.otherCostPerPc,
+                sortOrder: 1,
+              },
+            ],
+          },
+        },
+      });
+
+      await prisma.costingSheet.update({
+        where: { id: createdSheet.id },
+        data: { currentVersionId: createdVer.id },
+      });
+
+      if (extra.rejectionReason) {
+        await prisma.costingComment.create({
+          data: {
+            organizationId: org.id,
+            costingSheetId: createdSheet.id,
+            costingVersionId: createdVer.id,
+            authorId: approvalAdmin.id,
+            kind: CostingCommentKind.REVISION_REQUESTED,
+            body: extra.rejectionReason,
+          },
+        });
+      }
+    }
   }
 
   console.log('Seeded ApparelFlow database successfully:', {

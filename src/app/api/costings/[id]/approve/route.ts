@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ApprovalStatus, CostingSheetStatus } from '@prisma/client';
+import { ApprovalStatus, CostingCommentKind, CostingSheetStatus } from '@prisma/client';
 import { prisma } from '../../../../../lib/prisma';
 import {
   ApiError,
@@ -35,8 +35,16 @@ export async function POST(request: Request, context: RouteContext): Promise<Nex
       throw new ApiError('decision is required (SUBMIT, APPROVE, REJECT, REVISION_REQUESTED).', 'MISSING_DECISION', 400);
     }
 
-    const sheet = await prisma.costingSheet.findUnique({
-      where: { id },
+    const scopeFilter =
+      auth.actor.role !== 'PLATFORM_SUPER_ADMIN' && auth.actor.organizationId
+        ? { organizationId: auth.actor.organizationId }
+        : {};
+
+    const sheet = await prisma.costingSheet.findFirst({
+      where: {
+        OR: [{ id }, { styleNumber: id }],
+        ...scopeFilter,
+      },
       include: {
         versions: { orderBy: { createdAt: 'desc' } },
       },
@@ -86,6 +94,17 @@ export async function POST(request: Request, context: RouteContext): Promise<Nex
           data: {
             approvalStatus: ApprovalStatus.PENDING_APPROVAL,
             rejectionReason: null,
+          },
+        });
+
+        await tx.costingComment.create({
+          data: {
+            organizationId: sheet.organizationId,
+            costingSheetId: sheet.id,
+            costingVersionId: version.id,
+            authorId: auth.actor.id,
+            kind: CostingCommentKind.SUBMITTED,
+            body: body.rejectionReason?.trim() || `Submitted ${version.versionLabel} for approval review.`,
           },
         });
 
@@ -141,6 +160,17 @@ export async function POST(request: Request, context: RouteContext): Promise<Nex
           },
         });
 
+        await tx.costingComment.create({
+          data: {
+            organizationId: sheet.organizationId,
+            costingSheetId: sheet.id,
+            costingVersionId: approved.id,
+            authorId: auth.actor.id,
+            kind: CostingCommentKind.APPROVED,
+            body: `Approved and locked ${approved.versionLabel} at $${Number(approved.fobPrice).toFixed(2)} FOB/pc.`,
+          },
+        });
+
         await writeAuditLog(tx, {
           organizationId: sheet.organizationId,
           userId: auth.actor.id,
@@ -165,9 +195,9 @@ export async function POST(request: Request, context: RouteContext): Promise<Nex
 
     if (body.decision === 'REJECT' || body.decision === 'REVISION_REQUESTED') {
       const reason = body.rejectionReason?.trim();
-      if (!reason) {
+      if (!reason || reason.length < 3) {
         throw new ApiError(
-          'rejectionReason is required when rejecting or requesting revision.',
+          'A descriptive rejectionReason (minimum 3 characters) is required when rejecting or requesting revision.',
           'REJECTION_REASON_REQUIRED',
           400
         );
@@ -178,6 +208,11 @@ export async function POST(request: Request, context: RouteContext): Promise<Nex
           ? ApprovalStatus.REJECTED
           : ApprovalStatus.REVISION_REQUESTED;
 
+      const commentKind =
+        body.decision === 'REJECT'
+          ? CostingCommentKind.REJECTED
+          : CostingCommentKind.REVISION_REQUESTED;
+
       const updated = await prisma.$transaction(async (tx) => {
         const rejected = await tx.costingVersion.update({
           where: { id: version.id },
@@ -186,6 +221,17 @@ export async function POST(request: Request, context: RouteContext): Promise<Nex
             approvedById: auth.actor.id,
             rejectionReason: reason,
             isLocked: false,
+          },
+        });
+
+        await tx.costingComment.create({
+          data: {
+            organizationId: sheet.organizationId,
+            costingSheetId: sheet.id,
+            costingVersionId: rejected.id,
+            authorId: auth.actor.id,
+            kind: commentKind,
+            body: reason,
           },
         });
 

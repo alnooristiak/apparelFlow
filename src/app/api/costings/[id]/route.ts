@@ -56,14 +56,33 @@ export async function GET(request: Request, context: RouteContext): Promise<Next
     const { id } = await context.params;
     const auth = await resolveRequestAuth(request);
 
-    const sheet = await prisma.costingSheet.findUnique({
-      where: { id },
+    const scopeFilter =
+      auth.actor.role !== 'PLATFORM_SUPER_ADMIN' && auth.actor.organizationId
+        ? { organizationId: auth.actor.organizationId }
+        : {};
+
+    const sheet = await prisma.costingSheet.findFirst({
+      where: {
+        OR: [{ id }, { styleNumber: id }],
+        ...scopeFilter,
+      },
       include: {
         buyer: true,
         sizeRatios: { orderBy: { sortOrder: 'asc' } },
         techPackAttachments: {
           orderBy: { createdAt: 'desc' },
           include: { uploadedBy: { select: { id: true, name: true, role: true } } },
+        },
+        comments: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            author: { select: { id: true, name: true, role: true } },
+            costingVersion: { select: { id: true, versionLabel: true } },
+          },
+        },
+        quoteLinks: {
+          orderBy: { createdAt: 'desc' },
+          take: 10,
         },
         versions: {
           orderBy: { createdAt: 'desc' },
@@ -97,8 +116,16 @@ export async function PUT(request: Request, context: RouteContext): Promise<Next
     const auth = await resolveRequestAuth(request);
     const body = await parseJsonBody<UpdateCostingBody>(request);
 
-    const sheet = await prisma.costingSheet.findUnique({
-      where: { id },
+    const scopeFilter =
+      auth.actor.role !== 'PLATFORM_SUPER_ADMIN' && auth.actor.organizationId
+        ? { organizationId: auth.actor.organizationId }
+        : {};
+
+    const sheet = await prisma.costingSheet.findFirst({
+      where: {
+        OR: [{ id }, { styleNumber: id }],
+        ...scopeFilter,
+      },
       include: {
         versions: {
           orderBy: { createdAt: 'desc' },
@@ -147,9 +174,12 @@ export async function PUT(request: Request, context: RouteContext): Promise<Next
     const calcInput: CostingVersionCalculationInput = {
       smv: body.smv ?? Number(baseVersion.smv),
       efficiencyPct: body.efficiencyPct ?? Number(baseVersion.efficiencyPct),
-      costPerMinuteBdt: body.costPerMinuteBdt ?? Number(baseVersion.costPerMinute) * (body.exchangeRateBdtPerUsd ?? 120),
-      exchangeRateBdtPerUsd: body.exchangeRateBdtPerUsd ?? 120,
-      commercialCostPct: body.commercialCostPct ?? 0,
+      costPerMinuteBdt:
+        body.costPerMinuteBdt ??
+        Number(baseVersion.costPerMinute) *
+          (body.exchangeRateBdtPerUsd ?? Number(baseVersion.exchangeRate)),
+      exchangeRateBdtPerUsd: body.exchangeRateBdtPerUsd ?? Number(baseVersion.exchangeRate),
+      commercialCostPct: body.commercialCostPct ?? Number(baseVersion.commercialCostPct),
       marginPct: body.marginPct ?? Number(baseVersion.marginPct),
       targetFobPrice:
         body.targetFobPrice !== undefined
@@ -233,6 +263,8 @@ export async function PUT(request: Request, context: RouteContext): Promise<Next
             smv: computed.smv,
             efficiencyPct: computed.efficiencyPct,
             costPerMinute: computed.costPerMinuteUsd,
+            exchangeRate: computed.exchangeRate,
+            commercialCostPct: computed.commercialCostPct,
             cmCost: computed.cmCost,
             fabricCost: computed.fabricCost,
             trimsCost: computed.trimsCost,
@@ -288,6 +320,8 @@ export async function PUT(request: Request, context: RouteContext): Promise<Next
           smv: computed.smv,
           efficiencyPct: computed.efficiencyPct,
           costPerMinute: computed.costPerMinuteUsd,
+          exchangeRate: computed.exchangeRate,
+          commercialCostPct: computed.commercialCostPct,
           cmCost: computed.cmCost,
           fabricCost: computed.fabricCost,
           trimsCost: computed.trimsCost,
