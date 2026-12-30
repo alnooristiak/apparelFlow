@@ -251,6 +251,16 @@ async function main(): Promise<void> {
   }
 
   // 4. Tenant Users across all organization roles
+  const fullOrgAdminPerms = buildPermissions({
+    costing: { view: true, create: true, edit: true, delete: true },
+    approvals: { view: true, create: true, edit: true, delete: true, approve: true },
+    inventory: { view: true, create: true, edit: true, delete: true },
+    techpacks: { view: true, create: true, edit: true, delete: true },
+    buyers: { view: true, create: true, edit: true, delete: true },
+    reports: { view: true, create: true, edit: true, delete: true },
+    admin: { view: true, create: true, edit: true, delete: true },
+  });
+
   const orgRootAdmin = await prisma.user.upsert({
     where: { email: 'root.admin@apexknitwear.example' },
     update: { organizationId: org.id, role: UserRole.ORG_ROOT_ADMIN },
@@ -260,15 +270,30 @@ async function main(): Promise<void> {
       name: 'Tariq Rahman',
       passwordHash: hashDemoPassword('OrgRoot#2026'),
       role: UserRole.ORG_ROOT_ADMIN,
-      sectionPermissionsJson: buildPermissions({
-        costing: { view: true, create: true, edit: true, delete: true },
-        approvals: { view: true, create: true, edit: true, delete: true, approve: true },
-        inventory: { view: true, create: true, edit: true, delete: true },
-        techpacks: { view: true, create: true, edit: true, delete: true },
-        buyers: { view: true, create: true, edit: true, delete: true },
-        reports: { view: true, create: true, edit: true, delete: true },
-        admin: { view: true, create: true, edit: true, delete: true },
-      }),
+      sectionPermissionsJson: fullOrgAdminPerms,
+    },
+  });
+
+  const localOrgAdminPasswordHash = hashScryptPassword(
+    process.env.SEED_ORG_ADMIN_PASSWORD?.trim() || 'OrgAdmin123!'
+  );
+  await prisma.user.upsert({
+    where: { email: 'orgadmin@apparelflow.local' },
+    update: {
+      organizationId: org.id,
+      role: UserRole.ORG_ROOT_ADMIN,
+      isActive: true,
+      passwordHash: localOrgAdminPasswordHash,
+      sectionPermissionsJson: fullOrgAdminPerms,
+    },
+    create: {
+      organizationId: org.id,
+      email: 'orgadmin@apparelflow.local',
+      name: 'Org Admin',
+      passwordHash: localOrgAdminPasswordHash,
+      role: UserRole.ORG_ROOT_ADMIN,
+      sectionPermissionsJson: fullOrgAdminPerms,
+      isActive: true,
     },
   });
 
