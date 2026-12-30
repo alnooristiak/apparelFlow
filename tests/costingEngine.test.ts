@@ -15,6 +15,11 @@ import {
   NT_SS27_104_V11_PARAMS,
 } from '../src/lib/canonicalStyles';
 import {
+  getBootstrapSuperAdminConfig,
+  hashPassword,
+  verifyPassword,
+} from '../src/lib/auth';
+import {
   assertCanApproveOrRejectVersion,
   assertCanAssignRoleAndPermissions,
   assertCanEditCostingVersion,
@@ -187,4 +192,14 @@ test('RBAC, maker-checker, locked snapshot, and VIEWER constraints are enforced'
       costing: { view: true, create: true, edit: true, delete: true },
     })
   );
+});
+
+test('password hashing and Super Admin bootstrap config work securely', () => {
+  const cfg = getBootstrapSuperAdminConfig();
+  assert.equal(cfg.email, process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase() || 'istiakmahmud3030@gmail.com');
+
+  const hashed = hashPassword('StrongPass#2026');
+  assert.equal(hashed.startsWith('scrypt:'), true);
+  assert.equal(verifyPassword('StrongPass#2026', hashed), true);
+  assert.equal(verifyPassword('WrongPass', hashed), false);
 });

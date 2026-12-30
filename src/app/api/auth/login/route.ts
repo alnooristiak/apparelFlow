@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
-import { ApiError, handleApiError, parseJsonBody } from '../../../../lib/apiHelpers';
 import {
+  ApiError,
+  getClientIp,
+  handleApiError,
+  parseJsonBody,
+  writeAuditLog,
+} from '../../../../lib/apiHelpers';
+import {
+  authenticateUserCredentials,
   createSessionCookieValue,
   sessionCookieOptions,
-  verifyPassword,
 } from '../../../../lib/auth';
 import type { UserRole } from '../../../../lib/permissions';
 import { SESSION_COOKIE_NAME } from '../../../../lib/sessionToken';
@@ -24,22 +30,33 @@ export async function POST(request: Request): Promise<NextResponse> {
       throw new ApiError('Email and password are required.', 'MISSING_CREDENTIALS', 400);
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-      include: {
-        organization: {
-          select: { id: true, name: true, slug: true, isActive: true },
-        },
-      },
-    });
-
-    if (!user || !user.isActive || !verifyPassword(password, user.passwordHash)) {
+    const user = await authenticateUserCredentials(email, password);
+    if (!user) {
       throw new ApiError('Invalid email or password.', 'INVALID_CREDENTIALS', 401);
     }
 
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
+    const ipAddress = getClientIp(request);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      });
+
+      await writeAuditLog(tx, {
+        organizationId: user.organizationId,
+        userId: user.id,
+        entityType: 'User',
+        entityId: user.id,
+        action: 'UPDATE',
+        summary: `Authenticated login for ${user.email} (${user.role})`,
+        afterJson: {
+          event: 'AUTH_LOGIN',
+          role: user.role,
+          organizationSlug: user.organization?.slug ?? 'platform',
+        },
+        ipAddress,
+      });
     });
 
     const token = await createSessionCookieValue({

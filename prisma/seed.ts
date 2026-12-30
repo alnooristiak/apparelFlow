@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes, scryptSync } from 'node:crypto';
 import {
   ApprovalStatus,
   AuditAction,
@@ -44,6 +44,12 @@ type SectionPermission = {
 };
 
 type SectionPermissionsMap = Record<SectionKey, SectionPermission>;
+
+function hashScryptPassword(plainText: string): string {
+  const salt = randomBytes(16).toString('hex');
+  const derived = scryptSync(plainText, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
 
 function hashDemoPassword(plainText: string): string {
   // Deterministic SHA-256 digest for repeatable local seed records; verified alongside scrypt hashes in src/lib/auth.ts.
@@ -104,6 +110,43 @@ async function main(): Promise<void> {
       isActive: true,
     },
   });
+
+  // 1b. Optional Platform Owner Super Admin bootstrap from env (no hardcoded password)
+  const bootstrapSuperAdminEmail = (
+    process.env.SUPER_ADMIN_EMAIL?.trim() || 'istiakmahmud3030@gmail.com'
+  ).toLowerCase();
+  const bootstrapSuperAdminPassword = process.env.SUPER_ADMIN_PASSWORD?.trim();
+  if (bootstrapSuperAdminPassword) {
+    const ownerPerms = buildPermissions({
+      costing: { view: true, create: true, edit: true, delete: true },
+      approvals: { view: true, create: true, edit: true, delete: true, approve: true },
+      inventory: { view: true, create: true, edit: true, delete: true },
+      techpacks: { view: true, create: true, edit: true, delete: true },
+      buyers: { view: true, create: true, edit: true, delete: true },
+      reports: { view: true, create: true, edit: true, delete: true },
+      admin: { view: true, create: true, edit: true, delete: true },
+    });
+    const passwordHash = hashScryptPassword(bootstrapSuperAdminPassword);
+    await prisma.user.upsert({
+      where: { email: bootstrapSuperAdminEmail },
+      update: {
+        role: UserRole.PLATFORM_SUPER_ADMIN,
+        organizationId: null,
+        isActive: true,
+        passwordHash,
+        sectionPermissionsJson: ownerPerms,
+      },
+      create: {
+        organizationId: null,
+        email: bootstrapSuperAdminEmail,
+        name: 'Platform Super Admin',
+        passwordHash,
+        role: UserRole.PLATFORM_SUPER_ADMIN,
+        sectionPermissionsJson: ownerPerms,
+        isActive: true,
+      },
+    });
+  }
 
   // 2. Demo Organization
   const org = await prisma.organization.upsert({

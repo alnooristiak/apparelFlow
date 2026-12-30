@@ -54,6 +54,88 @@ export function isDemoModeEnabled(): boolean {
   return process.env.NODE_ENV !== 'production' && process.env.ENABLE_DEMO_SWITCHER === 'true';
 }
 
+export const ALL_SECTION_ADMIN_PERMISSIONS = {
+  costing: { view: true, create: true, edit: true, delete: true },
+  approvals: { view: true, create: true, edit: true, delete: true, approve: true },
+  inventory: { view: true, create: true, edit: true, delete: true },
+  techpacks: { view: true, create: true, edit: true, delete: true },
+  buyers: { view: true, create: true, edit: true, delete: true },
+  reports: { view: true, create: true, edit: true, delete: true },
+  admin: { view: true, create: true, edit: true, delete: true },
+};
+
+export function getBootstrapSuperAdminConfig(): {
+  email: string;
+  password: string | null;
+} {
+  const email = (process.env.SUPER_ADMIN_EMAIL?.trim() || 'istiakmahmud3030@gmail.com').toLowerCase();
+  const password = process.env.SUPER_ADMIN_PASSWORD?.trim() || null;
+  return { email, password };
+}
+
+function timingSafeStringMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+/**
+ * Authenticates a user against Neon DB credentials, or idempotently bootstraps/authenticates
+ * the configured SUPER_ADMIN_EMAIL when SUPER_ADMIN_PASSWORD is supplied via environment variables.
+ */
+export async function authenticateUserCredentials(rawEmail: string, password: string) {
+  const email = rawEmail.trim().toLowerCase();
+  const { email: bootstrapEmail, password: bootstrapPassword } = getBootstrapSuperAdminConfig();
+
+  if (
+    bootstrapPassword &&
+    email === bootstrapEmail &&
+    timingSafeStringMatch(password, bootstrapPassword)
+  ) {
+    const bootstrapped = await prisma.user.upsert({
+      where: { email: bootstrapEmail },
+      update: {
+        role: 'PLATFORM_SUPER_ADMIN',
+        organizationId: null,
+        isActive: true,
+        passwordHash: hashPassword(bootstrapPassword),
+        sectionPermissionsJson: ALL_SECTION_ADMIN_PERMISSIONS,
+      },
+      create: {
+        organizationId: null,
+        email: bootstrapEmail,
+        name: 'Platform Super Admin',
+        passwordHash: hashPassword(bootstrapPassword),
+        role: 'PLATFORM_SUPER_ADMIN',
+        sectionPermissionsJson: ALL_SECTION_ADMIN_PERMISSIONS,
+        isActive: true,
+      },
+      include: {
+        organization: {
+          select: { id: true, name: true, slug: true, isActive: true },
+        },
+      },
+    });
+    return bootstrapped;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: {
+      organization: {
+        select: { id: true, name: true, slug: true, isActive: true },
+      },
+    },
+  });
+
+  if (!user || !user.isActive || !verifyPassword(password, user.passwordHash)) {
+    return null;
+  }
+
+  return user;
+}
+
 export async function createSessionCookieValue(user: {
   id: string;
   email: string;
