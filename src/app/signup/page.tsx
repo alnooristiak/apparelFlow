@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Building2, UserPlus } from 'lucide-react';
+import { PasswordField } from '../../components/PasswordField';
 import { ThemeToggle } from '../../components/ThemeToggle';
 
 export default function SignupPage() {
@@ -125,21 +126,16 @@ export default function SignupPage() {
               />
             </label>
 
-            <label className="block text-xs">
-              <span className="font-semibold text-slate-700 dark:text-slate-300">
-                Password (min 8 characters)
-              </span>
-              <input
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a strong password"
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              />
-            </label>
+            <PasswordField
+              id="signup-password"
+              label="Password (min 8 characters)"
+              value={password}
+              onChange={setPassword}
+              placeholder="Create a strong password"
+              autoComplete="new-password"
+              minLength={8}
+              disabled={loading}
+            />
 
             <button
               type="submit"

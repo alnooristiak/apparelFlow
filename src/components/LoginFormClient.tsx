@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, Lock, LogIn } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { PasswordField } from './PasswordField';
+import { resolvePostLoginRedirect, sanitizeNextRedirectPath } from '../lib/redirectSafety';
 
 const DEMO_ACCOUNTS = [
   { label: 'Org Root Admin', email: 'root.admin@apexknitwear.example', pass: 'OrgRoot#2026' },
@@ -14,10 +16,19 @@ const DEMO_ACCOUNTS = [
   { label: 'Platform Super Admin', email: 'superadmin@apparealflow.io', pass: 'SuperAdmin#2026' },
 ];
 
-export function LoginFormClient({ isDemoMode }: { isDemoMode: boolean }) {
+export function LoginFormClient({
+  isDemoMode,
+  initialNext = null,
+}: {
+  isDemoMode: boolean;
+  initialNext?: string | null;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextParam = searchParams.get('next');
+  const rawNextParam = searchParams.get('next') ?? initialNext;
+  const safeNextParam = rawNextParam
+    ? sanitizeNextRedirectPath(rawNextParam, '/dashboard')
+    : null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,12 +60,7 @@ export function LoginFormClient({ isDemoMode }: { isDemoMode: boolean }) {
         return;
       }
 
-      const fallbackDest =
-        data.user?.role === 'PLATFORM_SUPER_ADMIN' ? '/super-admin' : '/dashboard';
-      const destination =
-        nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
-          ? nextParam
-          : fallbackDest;
+      const destination = resolvePostLoginRedirect(safeNextParam, data.user?.role);
       router.push(destination);
       router.refresh();
     } catch {
@@ -105,26 +111,24 @@ export function LoginFormClient({ isDemoMode }: { isDemoMode: boolean }) {
               <input
                 type="email"
                 required
+                disabled={loading}
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@company.com"
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 hover:border-slate-400 focus:border-indigo-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             </label>
 
-            <label className="block text-xs">
-              <span className="font-semibold text-slate-700 dark:text-slate-300">Password</span>
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              />
-            </label>
+            <PasswordField
+              id="login-password"
+              label="Password"
+              value={password}
+              onChange={setPassword}
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              disabled={loading}
+            />
 
             <button
               type="submit"

@@ -9,6 +9,7 @@
     "lint": "next lint",
     "test": "tsx --test tests/costingEngine.test.ts",
     "typecheck": "tsc --noEmit",
+    "verify:auth": "node scripts/verify-auth.mjs",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts"
   },

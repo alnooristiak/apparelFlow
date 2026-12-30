@@ -1,9 +1,23 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { sanitizeNextRedirectPath } from './lib/redirectSafety';
 import { SESSION_COOKIE_NAME, verifySessionToken } from './lib/sessionToken';
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+
+  if (pathname === '/login') {
+    const rawNext = request.nextUrl.searchParams.get('next');
+    if (rawNext !== null) {
+      const safeNext = sanitizeNextRedirectPath(rawNext, '/dashboard');
+      if (safeNext !== rawNext) {
+        const cleanUrl = new URL('/login', request.url);
+        cleanUrl.searchParams.set('next', safeNext);
+        return NextResponse.redirect(cleanUrl);
+      }
+    }
+    return NextResponse.next();
+  }
 
   const isSuperAdminRoute = pathname === '/super-admin' || pathname.startsWith('/super-admin/');
   const isDashboardRoute = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
@@ -17,7 +31,7 @@ export async function middleware(request: NextRequest) {
 
   if (!session) {
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('next', `${pathname}${search}`);
+    loginUrl.searchParams.set('next', sanitizeNextRedirectPath(`${pathname}${search}`, '/dashboard'));
     return NextResponse.redirect(loginUrl);
   }
 
@@ -31,5 +45,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/super-admin/:path*'],
+  matcher: ['/login', '/dashboard/:path*', '/super-admin/:path*'],
 };

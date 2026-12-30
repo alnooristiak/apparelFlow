@@ -20,6 +20,10 @@ import {
   verifyPassword,
 } from '../src/lib/auth';
 import {
+  resolvePostLoginRedirect,
+  sanitizeNextRedirectPath,
+} from '../src/lib/redirectSafety';
+import {
   assertCanApproveOrRejectVersion,
   assertCanAssignRoleAndPermissions,
   assertCanEditCostingVersion,
@@ -203,4 +207,23 @@ test('password hashing and Super Admin bootstrap config work securely', () => {
   assert.equal(hashed.startsWith('scrypt:'), true);
   assert.equal(verifyPassword('StrongPass#2026', hashed), true);
   assert.equal(verifyPassword('WrongPass', hashed), false);
+});
+
+test('next redirect hardening blocks open/protocol-relative redirects and preserves valid relative paths', () => {
+  assert.equal(sanitizeNextRedirectPath('/super-admin'), '/super-admin');
+  assert.equal(sanitizeNextRedirectPath('/dashboard/reports?tab=diff'), '/dashboard/reports?tab=diff');
+
+  // Unsafe inputs fall back strictly to /dashboard
+  assert.equal(sanitizeNextRedirectPath('https://evil.example/phish'), '/dashboard');
+  assert.equal(sanitizeNextRedirectPath('//evil.example/phish'), '/dashboard');
+  assert.equal(sanitizeNextRedirectPath('/\\evil.example'), '/dashboard');
+  assert.equal(sanitizeNextRedirectPath('%2F%2Fevil.example'), '/dashboard');
+  assert.equal(sanitizeNextRedirectPath('javascript:alert(1)'), '/dashboard');
+  assert.equal(sanitizeNextRedirectPath('/dashboard\nLocation: evil'), '/dashboard');
+
+  // Post-login role fallback behavior
+  assert.equal(resolvePostLoginRedirect(null, 'PLATFORM_SUPER_ADMIN'), '/super-admin');
+  assert.equal(resolvePostLoginRedirect(null, 'ORG_ROOT_ADMIN'), '/dashboard');
+  assert.equal(resolvePostLoginRedirect('//evil.example', 'PLATFORM_SUPER_ADMIN'), '/dashboard');
+  assert.equal(resolvePostLoginRedirect('/super-admin', 'PLATFORM_SUPER_ADMIN'), '/super-admin');
 });
