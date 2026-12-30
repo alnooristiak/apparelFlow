@@ -76,6 +76,7 @@ export interface WorkbenchOtherCostRow {
 
 export interface WorkbenchVersionRow {
   id: string;
+  rowVersion: number;
   versionLabel: string;
   changeReason: string;
   approvalStatus: ApprovalStatus;
@@ -357,6 +358,7 @@ export function CostingWorkbenchClient({
     return {
       mode,
       versionId: activeVersion.id,
+      expectedRowVersion: mode === 'update_draft' ? activeVersion.rowVersion : undefined,
       changeReason: activeVersion.changeReason,
       styleName,
       season,
@@ -448,7 +450,7 @@ export function CostingWorkbenchClient({
       });
       const data = (await res.json()) as {
         error?: string;
-        version?: { id: string; versionLabel: string; fobPrice: string | number };
+        version?: { id: string; rowVersion?: number; versionLabel: string; fobPrice: string | number };
       };
       if (!res.ok || !data.version) {
         setFeedback({ tone: 'error', text: data.error ?? 'Failed to save version.' });
@@ -459,6 +461,7 @@ export function CostingWorkbenchClient({
         const created: WorkbenchVersionRow = {
           ...activeVersion,
           id: data.version.id,
+          rowVersion: data.version.rowVersion ?? 1,
           versionLabel: data.version.versionLabel,
           approvalStatus: 'DRAFT',
           isLocked: false,
@@ -475,9 +478,12 @@ export function CostingWorkbenchClient({
           text: `Created editable revision ${created.versionLabel} in database.`,
         });
       } else {
+        const nextRv = data.version.rowVersion ?? activeVersion.rowVersion + 1;
         setVersions((prev) =>
           prev.map((v) =>
-            v.id === activeVersion.id ? { ...v, approvalStatus: 'DRAFT', rejectionReason: null } : v
+            v.id === activeVersion.id
+              ? { ...v, rowVersion: nextRv, approvalStatus: 'DRAFT', rejectionReason: null }
+              : v
           )
         );
         setFeedback({
@@ -836,7 +842,29 @@ export function CostingWorkbenchClient({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      {/* Mobile & Tablet Sticky Live Summary Bar (< 1024px) */}
+      <div className="lg:hidden sticky top-14 md:top-0 z-20 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-white shadow-md">
+        <div className="flex items-center gap-3">
+          <div>
+            <span className="block text-[10px] uppercase tracking-wider text-slate-400">FOB / pc</span>
+            <span className="text-base font-bold tabular-nums">
+              {formatUsd(calculations.summary.fobPerPieceUsd)}
+            </span>
+          </div>
+          <div className="h-6 w-px bg-slate-700" />
+          <div>
+            <span className="block text-[10px] uppercase tracking-wider text-slate-400">Margin</span>
+            <span className="text-sm font-semibold text-emerald-400 tabular-nums">
+              {calculations.summary.netMarginPct.toFixed(2)}%
+            </span>
+          </div>
+        </div>
+        <span className="rounded-full bg-slate-800 border border-slate-700 px-2.5 py-1 text-[11px] font-medium text-slate-200 tabular-nums">
+          FX {activeVersion.exchangeRate} BDT/USD
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start pb-20 lg:pb-0">
         <div className="lg:col-span-8 space-y-6">
           {/* Tabs Container */}
           <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
@@ -1897,6 +1925,46 @@ export function CostingWorkbenchClient({
             </div>
           </div>
         </aside>
+      </div>
+
+      {/* Mobile & Tablet Bottom Sticky Action Bar (< 1024px) */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-2">
+        {!readOnly ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => handleSaveOrBranch('update_draft')}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+          >
+            <Save className="h-3.5 w-3.5" />
+            Save Draft
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => handleSaveOrBranch('create_version')}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+          >
+            <CopyPlus className="h-3.5 w-3.5" />
+            New Revision
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={busy || readOnly}
+          onClick={() => handleApprovalDecision('SUBMIT')}
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 disabled:opacity-50"
+        >
+          <Send className="h-3.5 w-3.5" />
+          Submit
+        </button>
+        <Link
+          href="/dashboard/reports"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
+        >
+          Export
+        </Link>
       </div>
     </AppShell>
   );

@@ -623,6 +623,7 @@ async function main(): Promise<void> {
     ? await prisma.costingVersion.update({
         where: { id: existingV1.id },
         data: {
+          organizationId: org.id,
           smv: v1Smv,
           efficiencyPct: v1Eff,
           costPerMinute: 0.075,
@@ -769,6 +770,7 @@ async function main(): Promise<void> {
     ? await prisma.costingVersion.update({
         where: { id: existingV2.id },
         data: {
+          organizationId: org.id,
           smv: NT_SS27_104_V11_PARAMS.smv,
           efficiencyPct: NT_SS27_104_V11_PARAMS.efficiencyPct,
           costPerMinute: round4(NT_SS27_104_V11_PARAMS.costPerMinuteBdt / NT_SS27_104_V11_PARAMS.exchangeRate),

@@ -171,6 +171,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
       const version = await tx.costingVersion.create({
         data: {
+          organizationId: org.id,
           costingSheetId: sheet.id,
           versionLabel: 'v1.0',
           changeReason: body.changeReason?.trim() || 'Initial costing creation',

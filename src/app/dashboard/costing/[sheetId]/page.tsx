@@ -87,6 +87,7 @@ export default async function CostingWorkbenchPage({
     const fx = Number(v.exchangeRate) || 120;
     return {
       id: v.id,
+      rowVersion: v.rowVersion,
       versionLabel: v.versionLabel,
       changeReason: v.changeReason ?? '',
       approvalStatus: v.approvalStatus as ApprovalStatus,

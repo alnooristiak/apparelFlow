@@ -25,6 +25,8 @@ interface UpdateCostingBody extends Partial<CostingVersionCalculationInput> {
   mode?: 'update_draft' | 'create_version';
   versionId?: string;
   versionLabel?: string;
+  expectedRowVersion?: number;
+  expectedUpdatedAt?: string;
   changeReason?: string;
   styleName?: string;
   season?: string | null;
@@ -254,6 +256,7 @@ export async function PUT(request: Request, context: RouteContext): Promise<Next
 
         const newVersion = await tx.costingVersion.create({
           data: {
+            organizationId: sheet.organizationId,
             costingSheetId: sheet.id,
             versionLabel: nextLabel,
             changeReason:
@@ -307,6 +310,49 @@ export async function PUT(request: Request, context: RouteContext): Promise<Next
         return { version: newVersion, calculationSummary: computed.summary };
       }
 
+      // Optimistic locking check before mutating draft in place
+      if (
+        body.expectedRowVersion !== undefined &&
+        baseVersion.rowVersion !== body.expectedRowVersion
+      ) {
+        throw new ApiError(
+          'This costing draft was modified by another user. Reload the latest version before saving.',
+          'CONFLICT_STALE_VERSION',
+          409
+        );
+      }
+      if (
+        body.expectedUpdatedAt &&
+        baseVersion.updatedAt.toISOString() !== body.expectedUpdatedAt
+      ) {
+        throw new ApiError(
+          'This costing draft was modified concurrently. Reload before saving.',
+          'CONFLICT_STALE_VERSION',
+          409
+        );
+      }
+
+      const lockResult = await tx.costingVersion.updateMany({
+        where: {
+          id: baseVersion.id,
+          isLocked: false,
+          ...(body.expectedRowVersion !== undefined
+            ? { rowVersion: body.expectedRowVersion }
+            : {}),
+        },
+        data: {
+          rowVersion: { increment: 1 },
+        },
+      });
+
+      if (lockResult.count === 0) {
+        throw new ApiError(
+          'Concurrent update detected or version is locked. Reload the latest draft.',
+          'CONFLICT_STALE_VERSION',
+          409
+        );
+      }
+
       // Update unlocked draft version in place
       await tx.fabricItem.deleteMany({ where: { costingVersionId: baseVersion.id } });
       await tx.trimItem.deleteMany({ where: { costingVersionId: baseVersion.id } });
@@ -315,6 +361,7 @@ export async function PUT(request: Request, context: RouteContext): Promise<Next
       const updatedVersion = await tx.costingVersion.update({
         where: { id: baseVersion.id },
         data: {
+          organizationId: sheet.organizationId,
           changeReason: body.changeReason?.trim() ?? baseVersion.changeReason,
           approvalStatus: ApprovalStatus.DRAFT,
           smv: computed.smv,

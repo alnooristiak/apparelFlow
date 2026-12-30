@@ -181,19 +181,23 @@ export async function DELETE(request: Request, context: RouteContext): Promise<N
     const org = await resolveTargetOrganization(request, auth, sheet.organizationId);
     assertSectionAccess(auth.actor, org, 'costing', 'edit');
 
-    const updated = await prisma.buyerQuoteLink.update({
-      where: { id: linkId, costingSheetId: sheet.id },
-      data: { revokedAt: new Date() },
-    });
+    const updated = await prisma.$transaction(async (tx) => {
+      const revoked = await tx.buyerQuoteLink.update({
+        where: { id: linkId, costingSheetId: sheet.id },
+        data: { revokedAt: new Date() },
+      });
 
-    await writeAuditLog(prisma, {
-      organizationId: sheet.organizationId,
-      userId: auth.actor.id,
-      entityType: 'BuyerQuoteLink',
-      entityId: updated.id,
-      action: 'DELETE',
-      summary: `Revoked buyer quote share link ${updated.id}`,
-      ipAddress: auth.ipAddress,
+      await writeAuditLog(tx, {
+        organizationId: sheet.organizationId,
+        userId: auth.actor.id,
+        entityType: 'BuyerQuoteLink',
+        entityId: revoked.id,
+        action: 'DELETE',
+        summary: `Revoked buyer quote share link ${revoked.id}`,
+        ipAddress: auth.ipAddress,
+      });
+
+      return revoked;
     });
 
     return NextResponse.json({ revoked: true, id: updated.id });

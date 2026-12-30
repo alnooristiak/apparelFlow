@@ -51,13 +51,7 @@ export function verifyPassword(plainText: string, storedHash: string): boolean {
 }
 
 export function isDemoModeEnabled(): boolean {
-  if (process.env.ENABLE_DEMO_PERSONA_SWITCH === 'true') {
-    return true;
-  }
-  if (process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === 'true') {
-    return true;
-  }
-  return false;
+  return process.env.NODE_ENV !== 'production' && process.env.ENABLE_DEMO_SWITCHER === 'true';
 }
 
 export async function createSessionCookieValue(user: {

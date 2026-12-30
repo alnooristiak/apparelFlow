@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
+import { logger } from './logger';
 import { prisma } from './prisma';
 import {
   extractCookieFromHeader,
@@ -229,6 +230,7 @@ export function handleApiError(error: unknown): NextResponse {
     );
   }
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    logger.warn('prisma_known_error', { code: error.code });
     if (error.code === 'P2002') {
       return NextResponse.json(
         { error: 'A record with the same unique identifier already exists.', code: 'CONFLICT' },
@@ -242,7 +244,7 @@ export function handleApiError(error: unknown): NextResponse {
       );
     }
   }
-  console.error('Unhandled API error:', error);
+  logger.error('unhandled_api_error', { error });
   return NextResponse.json(
     { error: 'Internal server error.', code: 'INTERNAL_ERROR' },
     { status: 500 }

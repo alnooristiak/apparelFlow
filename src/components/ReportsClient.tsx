@@ -246,7 +246,7 @@ export function ReportsClient({
       </div>
 
       {activeReport === 'FOB_COSTING_QUOTATION' ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-6 pb-20 md:pb-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600">
@@ -298,11 +298,12 @@ export function ReportsClient({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Desktop & Tablet Table with Sticky First Column */}
+          <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-4 py-2.5">Section</th>
+                  <th className="sticky left-0 z-10 bg-slate-50 px-4 py-2.5">Section</th>
                   <th className="px-4 py-2.5">Description</th>
                   <th className="px-4 py-2.5">Unit</th>
                   <th className="px-4 py-2.5 text-right">Cons / pc</th>
@@ -312,7 +313,9 @@ export function ReportsClient({
               <tbody className="divide-y divide-slate-200">
                 {quotationData.items.map((item, idx) => (
                   <tr key={`${item.name}-${idx}`}>
-                    <td className="px-4 py-2.5 font-semibold text-slate-700">{item.section}</td>
+                    <td className="sticky left-0 z-10 bg-white px-4 py-2.5 font-semibold text-slate-700 whitespace-nowrap">
+                      {item.section}
+                    </td>
                     <td className="px-4 py-2.5 text-slate-900">{item.name}</td>
                     <td className="px-4 py-2.5 text-xs text-slate-500">{item.unit}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{item.consumption}</td>
@@ -323,6 +326,25 @@ export function ReportsClient({
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Card Stack */}
+          <div className="space-y-2.5 sm:hidden">
+            {quotationData.items.map((item, idx) => (
+              <div
+                key={`mob-${item.name}-${idx}`}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-indigo-700">{item.section}</span>
+                  <span className="font-bold text-slate-900 tabular-nums">{item.costPerPc}</span>
+                </div>
+                <p className="font-medium text-slate-800">{item.name}</p>
+                <p className="text-slate-500 tabular-nums">
+                  Cons/pc: {item.consumption} {item.unit}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       ) : null}
@@ -418,11 +440,11 @@ export function ReportsClient({
       {activeReport === 'APPROVAL_MARGIN_AUDIT' ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-slate-900">Approval &amp; Margin Audit</h2>
-          <div className="overflow-x-auto">
+          <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="px-4 py-2.5">Style</th>
+                  <th className="sticky left-0 z-10 bg-slate-50 px-4 py-2.5">Style</th>
                   <th className="px-4 py-2.5">Buyer</th>
                   <th className="px-4 py-2.5">Version</th>
                   <th className="px-4 py-2.5">Status</th>
@@ -434,7 +456,9 @@ export function ReportsClient({
               <tbody className="divide-y divide-slate-200">
                 {auditRows.map((s) => (
                   <tr key={s.id}>
-                    <td className="px-4 py-3 font-semibold">{s.styleNumber}</td>
+                    <td className="sticky left-0 z-10 bg-white px-4 py-3 font-semibold whitespace-nowrap">
+                      {s.styleNumber}
+                    </td>
                     <td className="px-4 py-3 text-slate-600">{s.buyerName}</td>
                     <td className="px-4 py-3 font-mono text-xs">{s.versionLabel}</td>
                     <td className="px-4 py-3">
@@ -453,6 +477,33 @@ export function ReportsClient({
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="space-y-2.5 sm:hidden pb-16">
+            {auditRows.map((s) => (
+              <div
+                key={`mob-${s.id}`}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">
+                    {s.styleNumber} ({s.versionLabel})
+                  </span>
+                  <StatusBadge label={s.approvalStatus} />
+                </div>
+                <div className="flex items-center justify-between text-slate-600 tabular-nums">
+                  <span>{s.buyerName}</span>
+                  <span className="font-semibold text-slate-900">
+                    {formatUsd(s.fobPerPieceUsd)} • {s.netMarginPct.toFixed(2)}%
+                  </span>
+                </div>
+                {s.rejectionReason ? (
+                  <p className="rounded bg-rose-50 px-2.5 py-1.5 text-rose-800 border border-rose-200">
+                    {s.rejectionReason}
+                  </p>
+                ) : null}
+              </div>
+            ))}
           </div>
         </div>
       ) : null}
@@ -514,6 +565,28 @@ export function ReportsClient({
           </div>
         </div>
       ) : null}
+      {/* Mobile Bottom Sticky Export Bar */}
+      <div className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() =>
+            downloadCsvFile(csvConfig.filename, csvConfig.headers, csvConfig.rows)
+          }
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+        >
+          <FileSpreadsheet className="h-3.5 w-3.5" />
+          Export CSV
+        </button>
+        <button
+          type="button"
+          disabled={isExportingPdf}
+          onClick={handleDownloadPdf}
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+        >
+          <Download className="h-3.5 w-3.5" />
+          {isExportingPdf ? 'Generating...' : 'Download PDF'}
+        </button>
+      </div>
     </AppShell>
   );
 }

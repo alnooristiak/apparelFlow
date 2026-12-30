@@ -34,6 +34,9 @@ export default async function TeamAccessPage() {
     email: u.email,
     role: u.role as UserRole,
     isActive: u.isActive,
+    assignedCategories: Array.isArray(u.assignedCategoriesJson)
+      ? u.assignedCategoriesJson.filter((c): c is string => typeof c === 'string')
+      : [],
     permissions: parseSectionPermissions(u.sectionPermissionsJson),
   }));
 

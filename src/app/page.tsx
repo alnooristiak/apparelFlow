@@ -74,8 +74,14 @@ export default function LandingPage() {
               Sign In
             </Link>
             <Link
+              href="/signup"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Sign Up
+            </Link>
+            <Link
               href="/super-admin"
-              className="rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="hidden sm:inline-flex rounded-lg px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             >
               Super Admin
             </Link>

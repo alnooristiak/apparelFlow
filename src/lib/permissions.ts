@@ -11,9 +11,28 @@ export const USER_ROLES = [
   'INVENTORY_ADMIN',
   'TECHPACK_ADMIN',
   'MERCHANDISER',
+  'VIEWER',
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
+
+export const ROLE_ALIASES: Record<string, UserRole> = {
+  SUPER_ADMIN: 'PLATFORM_SUPER_ADMIN',
+  PLATFORM_SUPER_ADMIN: 'PLATFORM_SUPER_ADMIN',
+  ORG_ADMIN: 'ORG_ROOT_ADMIN',
+  ORG_ROOT_ADMIN: 'ORG_ROOT_ADMIN',
+  COSTING_ADMIN: 'COSTING_ADMIN',
+  APPROVER: 'APPROVAL_ADMIN',
+  APPROVAL_ADMIN: 'APPROVAL_ADMIN',
+  INVENTORY_ADMIN: 'INVENTORY_ADMIN',
+  TECHPACK_ADMIN: 'TECHPACK_ADMIN',
+  MERCHANDISER: 'MERCHANDISER',
+  VIEWER: 'VIEWER',
+};
+
+export function normalizeRoleAlias(role: string): UserRole | null {
+  return ROLE_ALIASES[role.trim().toUpperCase()] ?? null;
+}
 
 export const CATEGORY_ADMIN_ROLES = [
   'COSTING_ADMIN',
@@ -25,11 +44,13 @@ export const CATEGORY_ADMIN_ROLES = [
 export type CategoryAdminRole = (typeof CATEGORY_ADMIN_ROLES)[number];
 
 export const ORG_ASSIGNABLE_ROLES: readonly UserRole[] = [
+  'ORG_ROOT_ADMIN',
   'COSTING_ADMIN',
   'APPROVAL_ADMIN',
   'INVENTORY_ADMIN',
   'TECHPACK_ADMIN',
   'MERCHANDISER',
+  'VIEWER',
 ];
 
 export const SECTION_KEYS = [
@@ -143,6 +164,7 @@ const ROLE_ALLOWED_SECTIONS: Record<UserRole, readonly SectionKey[]> = {
   INVENTORY_ADMIN: ['costing', 'inventory', 'reports'],
   TECHPACK_ADMIN: ['costing', 'techpacks', 'buyers'],
   MERCHANDISER: ['costing', 'approvals', 'inventory', 'techpacks', 'buyers', 'reports'],
+  VIEWER: ['costing', 'approvals', 'inventory', 'techpacks', 'buyers', 'reports'],
 };
 
 const ROLE_APPROVAL_CAPABLE: ReadonlySet<UserRole> = new Set([
@@ -292,6 +314,10 @@ export function canAccessSection(
     return false;
   }
 
+  if (actor.role === 'VIEWER' && action !== 'view') {
+    return false;
+  }
+
   const permissions = parseSectionPermissions(actor.sectionPermissionsJson);
   const sectionPerm = permissions[section];
   if (!sectionPerm) {
@@ -387,6 +413,18 @@ export function assertCanAssignRoleAndPermissions(
         'SELF_APPROVAL_POLICY_VIOLATION',
         403
       );
+    }
+
+    if (targetRole === 'VIEWER') {
+      for (const [section, perm] of Object.entries(assignedPermissions)) {
+        if (perm && (perm.create || perm.edit || perm.delete || perm.approve)) {
+          throw new PermissionError(
+            `VIEWER role is strictly read-only and cannot be granted write/approve rights on '${section}'.`,
+            'VIEWER_READ_ONLY_POLICY',
+            403
+          );
+        }
+      }
     }
 
     const orgSections = parseAllowedSections(targetOrg.allowedSectionsJson);

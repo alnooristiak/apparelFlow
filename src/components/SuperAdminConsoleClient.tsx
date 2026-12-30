@@ -299,6 +299,11 @@ export function SuperAdminConsoleClient({
       activeRoleLabel="PLATFORM_SUPER_ADMIN"
       userName={userName}
       orgLabel="ApparelFlow Global Control"
+      inspectionNotice={
+        selectedOrg
+          ? `Inspecting ${selectedOrg.name} (${selectedOrg.isActive ? 'Post-Access' : 'Pre-Access'})`
+          : undefined
+      }
     >
       {errorMsg ? (
         <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
@@ -515,6 +520,10 @@ export function SuperAdminConsoleClient({
         <div className="xl:col-span-5 space-y-4">
           {selectedOrg ? (
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                <Eye className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+                <span>READ-ONLY INSPECTION MODE</span>
+              </div>
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
