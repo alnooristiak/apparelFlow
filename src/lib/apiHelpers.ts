@@ -243,6 +243,19 @@ export function handleApiError(error: unknown): NextResponse {
         { status: 404 }
       );
     }
+    if (error.code === 'P2028') {
+      return NextResponse.json(
+        { error: 'Database transaction timed out. Please retry.', code: 'DB_TIMEOUT' },
+        { status: 503 }
+      );
+    }
+  }
+  if (error instanceof Prisma.PrismaClientInitializationError) {
+    logger.error('prisma_init_error', { errorCode: error.errorCode });
+    return NextResponse.json(
+      { error: 'Database connection is unavailable. Check DATABASE_URL and retry.', code: 'DB_UNAVAILABLE' },
+      { status: 503 }
+    );
   }
   logger.error('unhandled_api_error', { error });
   return NextResponse.json(

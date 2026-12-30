@@ -197,6 +197,7 @@ test('RBAC, maker-checker, locked snapshot, and VIEWER constraints are enforced'
 test('password hashing and Super Admin bootstrap config work securely', () => {
   const cfg = getBootstrapSuperAdminConfig();
   assert.equal(cfg.email, process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase() || 'istiakmahmud3030@gmail.com');
+  assert.equal(cfg.password, process.env.SUPER_ADMIN_PASSWORD?.trim() || 'istiakmahmud3030');
 
   const hashed = hashPassword('StrongPass#2026');
   assert.equal(hashed.startsWith('scrypt:'), true);

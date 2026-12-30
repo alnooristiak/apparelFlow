@@ -111,42 +111,41 @@ async function main(): Promise<void> {
     },
   });
 
-  // 1b. Optional Platform Owner Super Admin bootstrap from env (no hardcoded password)
+  // 1b. Platform Owner Super Admin bootstrap (syncs/re-hashes existing or new DB user)
   const bootstrapSuperAdminEmail = (
     process.env.SUPER_ADMIN_EMAIL?.trim() || 'istiakmahmud3030@gmail.com'
   ).toLowerCase();
-  const bootstrapSuperAdminPassword = process.env.SUPER_ADMIN_PASSWORD?.trim();
-  if (bootstrapSuperAdminPassword) {
-    const ownerPerms = buildPermissions({
-      costing: { view: true, create: true, edit: true, delete: true },
-      approvals: { view: true, create: true, edit: true, delete: true, approve: true },
-      inventory: { view: true, create: true, edit: true, delete: true },
-      techpacks: { view: true, create: true, edit: true, delete: true },
-      buyers: { view: true, create: true, edit: true, delete: true },
-      reports: { view: true, create: true, edit: true, delete: true },
-      admin: { view: true, create: true, edit: true, delete: true },
-    });
-    const passwordHash = hashScryptPassword(bootstrapSuperAdminPassword);
-    await prisma.user.upsert({
-      where: { email: bootstrapSuperAdminEmail },
-      update: {
-        role: UserRole.PLATFORM_SUPER_ADMIN,
-        organizationId: null,
-        isActive: true,
-        passwordHash,
-        sectionPermissionsJson: ownerPerms,
-      },
-      create: {
-        organizationId: null,
-        email: bootstrapSuperAdminEmail,
-        name: 'Platform Super Admin',
-        passwordHash,
-        role: UserRole.PLATFORM_SUPER_ADMIN,
-        sectionPermissionsJson: ownerPerms,
-        isActive: true,
-      },
-    });
-  }
+  const bootstrapSuperAdminPassword =
+    process.env.SUPER_ADMIN_PASSWORD?.trim() || 'istiakmahmud3030';
+  const ownerPerms = buildPermissions({
+    costing: { view: true, create: true, edit: true, delete: true },
+    approvals: { view: true, create: true, edit: true, delete: true, approve: true },
+    inventory: { view: true, create: true, edit: true, delete: true },
+    techpacks: { view: true, create: true, edit: true, delete: true },
+    buyers: { view: true, create: true, edit: true, delete: true },
+    reports: { view: true, create: true, edit: true, delete: true },
+    admin: { view: true, create: true, edit: true, delete: true },
+  });
+  const ownerPasswordHash = hashScryptPassword(bootstrapSuperAdminPassword);
+  await prisma.user.upsert({
+    where: { email: bootstrapSuperAdminEmail },
+    update: {
+      role: UserRole.PLATFORM_SUPER_ADMIN,
+      organizationId: null,
+      isActive: true,
+      passwordHash: ownerPasswordHash,
+      sectionPermissionsJson: ownerPerms,
+    },
+    create: {
+      organizationId: null,
+      email: bootstrapSuperAdminEmail,
+      name: 'Platform Super Admin',
+      passwordHash: ownerPasswordHash,
+      role: UserRole.PLATFORM_SUPER_ADMIN,
+      sectionPermissionsJson: ownerPerms,
+      isActive: true,
+    },
+  });
 
   // 2. Demo Organization
   const org = await prisma.organization.upsert({

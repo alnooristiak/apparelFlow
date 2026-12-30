@@ -25,26 +25,31 @@ export function hashPassword(plainText: string): string {
 }
 
 export function verifyPassword(plainText: string, storedHash: string): boolean {
-  if (!storedHash) {
+  if (!storedHash || typeof plainText !== 'string') {
     return false;
   }
 
-  if (storedHash.startsWith('scrypt:')) {
-    const parts = storedHash.split(':');
-    if (parts.length !== 3) return false;
-    const [, salt, expectedHex] = parts;
-    const derived = scryptSync(plainText, salt, 64);
-    const expected = Buffer.from(expectedHex, 'hex');
-    if (derived.length !== expected.length) return false;
-    return timingSafeEqual(derived, expected);
-  }
+  try {
+    if (storedHash.startsWith('scrypt:')) {
+      const parts = storedHash.split(':');
+      if (parts.length !== 3) return false;
+      const [, salt, expectedHex] = parts;
+      if (!salt || !expectedHex) return false;
+      const derived = scryptSync(plainText, salt, 64);
+      const expected = Buffer.from(expectedHex, 'hex');
+      if (derived.length !== expected.length) return false;
+      return timingSafeEqual(derived, expected);
+    }
 
-  if (storedHash.startsWith('sha256:')) {
-    const expectedHex = storedHash.slice('sha256:'.length);
-    const actual = createHash('sha256').update(plainText).digest();
-    const expected = Buffer.from(expectedHex, 'hex');
-    if (actual.length !== expected.length) return false;
-    return timingSafeEqual(actual, expected);
+    if (storedHash.startsWith('sha256:')) {
+      const expectedHex = storedHash.slice('sha256:'.length);
+      const actual = createHash('sha256').update(plainText).digest();
+      const expected = Buffer.from(expectedHex, 'hex');
+      if (actual.length !== expected.length) return false;
+      return timingSafeEqual(actual, expected);
+    }
+  } catch {
+    return false;
   }
 
   return false;
@@ -66,10 +71,10 @@ export const ALL_SECTION_ADMIN_PERMISSIONS = {
 
 export function getBootstrapSuperAdminConfig(): {
   email: string;
-  password: string | null;
+  password: string;
 } {
   const email = (process.env.SUPER_ADMIN_EMAIL?.trim() || 'istiakmahmud3030@gmail.com').toLowerCase();
-  const password = process.env.SUPER_ADMIN_PASSWORD?.trim() || null;
+  const password = process.env.SUPER_ADMIN_PASSWORD?.trim() || 'istiakmahmud3030';
   return { email, password };
 }
 
@@ -81,18 +86,33 @@ function timingSafeStringMatch(a: string, b: string): boolean {
 }
 
 /**
- * Authenticates a user against Neon DB credentials, or idempotently bootstraps/authenticates
- * the configured SUPER_ADMIN_EMAIL when SUPER_ADMIN_PASSWORD is supplied via environment variables.
+ * Authenticates a user against Neon DB credentials, and idempotently syncs/re-hashes
+ * the configured SUPER_ADMIN_EMAIL account when matching the configured bootstrap password.
  */
 export async function authenticateUserCredentials(rawEmail: string, password: string) {
   const email = rawEmail.trim().toLowerCase();
   const { email: bootstrapEmail, password: bootstrapPassword } = getBootstrapSuperAdminConfig();
 
-  if (
-    bootstrapPassword &&
-    email === bootstrapEmail &&
-    timingSafeStringMatch(password, bootstrapPassword)
-  ) {
+  if (email === bootstrapEmail && timingSafeStringMatch(password, bootstrapPassword)) {
+    const existing = await prisma.user.findUnique({
+      where: { email: bootstrapEmail },
+      include: {
+        organization: {
+          select: { id: true, name: true, slug: true, isActive: true },
+        },
+      },
+    });
+
+    if (
+      existing &&
+      existing.role === 'PLATFORM_SUPER_ADMIN' &&
+      existing.organizationId === null &&
+      existing.isActive &&
+      verifyPassword(bootstrapPassword, existing.passwordHash)
+    ) {
+      return existing;
+    }
+
     const bootstrapped = await prisma.user.upsert({
       where: { email: bootstrapEmail },
       update: {

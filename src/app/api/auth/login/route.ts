@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
+import { AuditAction } from '@prisma/client';
 import { prisma } from '../../../../lib/prisma';
 import {
   ApiError,
   getClientIp,
   handleApiError,
   parseJsonBody,
-  writeAuditLog,
 } from '../../../../lib/apiHelpers';
 import {
   authenticateUserCredentials,
@@ -16,15 +16,15 @@ import type { UserRole } from '../../../../lib/permissions';
 import { SESSION_COOKIE_NAME } from '../../../../lib/sessionToken';
 
 interface LoginBody {
-  email: string;
-  password: string;
+  email?: unknown;
+  password?: unknown;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
     const body = await parseJsonBody<LoginBody>(request);
-    const email = body.email?.trim().toLowerCase();
-    const password = body.password ?? '';
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body?.password === 'string' ? body.password : '';
 
     if (!email || !password) {
       throw new ApiError('Email and password are required.', 'MISSING_CREDENTIALS', 400);
@@ -37,27 +37,28 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const ipAddress = getClientIp(request);
 
-    await prisma.$transaction(async (tx) => {
-      await tx.user.update({
+    await prisma.$transaction([
+      prisma.user.update({
         where: { id: user.id },
         data: { lastLoginAt: new Date() },
-      });
-
-      await writeAuditLog(tx, {
-        organizationId: user.organizationId,
-        userId: user.id,
-        entityType: 'User',
-        entityId: user.id,
-        action: 'UPDATE',
-        summary: `Authenticated login for ${user.email} (${user.role})`,
-        afterJson: {
-          event: 'AUTH_LOGIN',
-          role: user.role,
-          organizationSlug: user.organization?.slug ?? 'platform',
+      }),
+      prisma.auditLog.create({
+        data: {
+          organizationId: user.organizationId,
+          userId: user.id,
+          entityType: 'User',
+          entityId: user.id,
+          action: AuditAction.UPDATE,
+          summary: `Authenticated login for ${user.email} (${user.role})`,
+          afterJson: {
+            event: 'AUTH_LOGIN',
+            role: user.role,
+            organizationSlug: user.organization?.slug ?? 'platform',
+          },
+          ipAddress,
         },
-        ipAddress,
-      });
-    });
+      }),
+    ]);
 
     const token = await createSessionCookieValue({
       id: user.id,
