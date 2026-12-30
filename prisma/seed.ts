@@ -879,6 +879,42 @@ async function main(): Promise<void> {
     data: { currentVersionId: v2.id, season: 'SS27', orderQuantity: NT_SS27_104_V11_PARAMS.orderQuantity },
   });
 
+  if (existingV1) {
+    await prisma.fabricItem.deleteMany({ where: { costingVersionId: v1.id } });
+    await prisma.fabricItem.createMany({
+      data: [
+        {
+          costingVersionId: v1.id,
+          masterMaterialId: jerseyFabric.id,
+          name: jerseyFabric.name,
+          placement: 'Body & Sleeves',
+          composition: jerseyFabric.composition,
+          gsm: 200,
+          unit: 'KG',
+          consumptionPerPc: v1BodyNetCons.kgPerPiece,
+          wastagePct: 6.5,
+          unitPrice: 5.4,
+          totalCost: v1BodyCost,
+          sortOrder: 1,
+        },
+        {
+          costingVersionId: v1.id,
+          masterMaterialId: ribFabric.id,
+          name: ribFabric.name,
+          placement: 'Neck Rib',
+          composition: ribFabric.composition,
+          gsm: ribFabric.gsm,
+          unit: 'KG',
+          consumptionPerPc: v1RibNetCons.kgPerPiece,
+          wastagePct: 5.0,
+          unitPrice: 6.1,
+          totalCost: v1RibCost,
+          sortOrder: 2,
+        },
+      ],
+    });
+  }
+
   if (existingV2) {
     await prisma.fabricItem.deleteMany({ where: { costingVersionId: v2.id } });
     await prisma.fabricItem.createMany({
@@ -913,6 +949,38 @@ async function main(): Promise<void> {
           sortOrder: 2,
         },
       ],
+    });
+    await prisma.trimItem.deleteMany({ where: { costingVersionId: v2.id } });
+    await prisma.trimItem.createMany({
+      data: canonicalV11.trimsComputed.map((t, idx) => ({
+        costingVersionId: v2.id,
+        masterMaterialId:
+          t.sku === 'TRM-THR-402'
+            ? threadTrim.id
+            : t.sku === 'TRM-LBL-MAIN'
+              ? labelTrim.id
+              : polybagTrim.id,
+        name: t.name,
+        category: t.category,
+        unit: t.unit,
+        consumptionPerPc: t.consumptionPerPc,
+        wastagePct: t.wastagePct,
+        unitPrice: t.unitPrice,
+        totalCost: t.costPerPc,
+        sortOrder: idx + 1,
+      })),
+    });
+    await prisma.otherCost.deleteMany({ where: { costingVersionId: v2.id } });
+    await prisma.otherCost.createMany({
+      data: NT_SS27_104_V11_PARAMS.otherCosts.map((o, idx) => ({
+        costingVersionId: v2.id,
+        category: o.category,
+        description: o.description,
+        calculationType: 'FIXED_PER_PC',
+        rate: o.amountPerPc,
+        amountPerPc: o.amountPerPc,
+        sortOrder: idx + 1,
+      })),
     });
   }
 
@@ -1123,6 +1191,7 @@ async function main(): Promise<void> {
 
       const createdVer = await prisma.costingVersion.create({
         data: {
+          organizationId: org.id,
           costingSheetId: createdSheet.id,
           versionLabel: 'v1.0',
           changeReason: 'Initial style costing',

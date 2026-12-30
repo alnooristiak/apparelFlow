@@ -130,9 +130,12 @@ export function DemoCostingPreview() {
     defaultOtherPerDz,
   ]);
 
+  const inputClass =
+    'mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 tabular-nums hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600';
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-900 px-5 py-3.5 text-white">
+    <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-sm overflow-hidden transition-all duration-150 hover:shadow-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-slate-900 px-5 py-3.5 text-white">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
             Live Costing Engine Preview
@@ -145,8 +148,10 @@ export function DemoCostingPreview() {
           <button
             type="button"
             onClick={() => setFabricMode('KNIT')}
-            className={`rounded-md px-3 py-1.5 transition ${
-              fabricMode === 'KNIT' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`rounded-md px-3 py-1.5 cursor-pointer ${
+              fabricMode === 'KNIT'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
             }`}
           >
             Knit (kg/dz)
@@ -154,8 +159,10 @@ export function DemoCostingPreview() {
           <button
             type="button"
             onClick={() => setFabricMode('WOVEN')}
-            className={`rounded-md px-3 py-1.5 transition ${
-              fabricMode === 'WOVEN' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`rounded-md px-3 py-1.5 cursor-pointer ${
+              fabricMode === 'WOVEN'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
             }`}
           >
             Woven (yds/dz)
@@ -164,188 +171,201 @@ export function DemoCostingPreview() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-7 p-5 grid grid-cols-2 sm:grid-cols-3 gap-4 border-b lg:border-b-0 lg:border-r border-slate-200">
+        <div className="lg:col-span-7 p-5 grid grid-cols-2 sm:grid-cols-3 gap-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Body Length (cm)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Body Length (cm)</span>
             <input
               type="number"
               value={bodyLength}
               onChange={(e) => setBodyLength(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           {fabricMode === 'KNIT' ? (
             <label className="block text-xs">
-              <span className="font-medium text-slate-600">Sleeve Length (cm)</span>
+              <span className="font-medium text-slate-600 dark:text-slate-300">
+                Sleeve Length (cm)
+              </span>
               <input
                 type="number"
                 value={sleeveLength}
                 onChange={(e) => setSleeveLength(Math.max(0, Number(e.target.value)))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+                className={inputClass}
               />
             </label>
           ) : (
             <label className="block text-xs">
-              <span className="font-medium text-slate-600">Fabric Width (in)</span>
+              <span className="font-medium text-slate-600 dark:text-slate-300">
+                Fabric Width (in)
+              </span>
               <input
                 type="number"
                 value={fabricWidthInch}
                 onChange={(e) => setFabricWidthInch(Math.max(1, Number(e.target.value)))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+                className={inputClass}
               />
             </label>
           )}
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Half Chest (cm)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Half Chest (cm)</span>
             <input
               type="number"
               value={halfChest}
               onChange={(e) => setHalfChest(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
 
           {fabricMode === 'KNIT' ? (
             <label className="block text-xs">
-              <span className="font-medium text-slate-600">GSM</span>
+              <span className="font-medium text-slate-600 dark:text-slate-300">GSM</span>
               <input
                 type="number"
                 value={gsm}
                 onChange={(e) => setGsm(Math.max(1, Number(e.target.value)))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+                className={inputClass}
               />
             </label>
           ) : (
             <label className="block text-xs">
-              <span className="font-medium text-slate-600">Trims / dz ($)</span>
+              <span className="font-medium text-slate-600 dark:text-slate-300">Trims / dz ($)</span>
               <input
                 type="number"
                 step="0.1"
                 value={trimsPerDozenUsd}
                 onChange={(e) => setTrimsPerDozenUsd(Math.max(0, Number(e.target.value)))}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+                className={inputClass}
               />
             </label>
           )}
 
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Wastage (%)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Wastage (%)</span>
             <input
               type="number"
               step="0.5"
               value={wastagePct}
               onChange={(e) => setWastagePct(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Fabric Rate ($)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Fabric Rate ($)</span>
             <input
               type="number"
               step="0.1"
               value={fabricUnitPrice}
               onChange={(e) => setFabricUnitPrice(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">SMV (min)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">SMV (min)</span>
             <input
               type="number"
               step="0.1"
               value={smvMinutes}
               onChange={(e) => setSmvMinutes(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">CPM (BDT)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">CPM (BDT)</span>
             <input
               type="number"
               step="0.5"
               value={cpmBdt}
               onChange={(e) => setCpmBdt(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Efficiency (%)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Efficiency (%)</span>
             <input
               type="number"
               value={efficiencyPct}
               onChange={(e) => setEfficiencyPct(Math.max(1, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">FX (BDT/USD)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">FX (BDT/USD)</span>
             <input
               type="number"
               value={exchangeRate}
               onChange={(e) => setExchangeRate(Math.max(1, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Profit Margin (%)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">
+              Profit Margin (%)
+            </span>
             <input
               type="number"
               step="0.5"
               value={profitMarginPct}
               onChange={(e) => setProfitMarginPct(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Buyer Target FOB ($)</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">
+              Buyer Target FOB ($)
+            </span>
             <input
               type="number"
               step="0.05"
               value={targetFobUsd}
               onChange={(e) => setTargetFobUsd(Math.max(0.01, Number(e.target.value)))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </label>
         </div>
 
-        <div className="lg:col-span-5 bg-slate-50 p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 bg-slate-50 dark:bg-slate-800/50 p-5 flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Body Fabric Consumption</span>
-              <span className="font-semibold text-slate-900 tabular-nums">
+              <span className="text-slate-600 dark:text-slate-400">Body Fabric Consumption</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                 {computed.fabricConsumption.toFixed(4)} {computed.fabricUnitLabel}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">CM / Dozen (BDT)</span>
-              <span className="font-semibold text-slate-900 tabular-nums">
+              <span className="text-slate-600 dark:text-slate-400">CM / Dozen (BDT)</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                 {formatBdt(computed.cmPerDozenBdt)}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Total Dozen Cost</span>
-              <span className="font-semibold text-slate-900 tabular-nums">
-                {formatUsd(computed.summary.totalDozenCostUsd)} ({formatBdt(computed.summary.totalDozenCostBdt, 0)})
+              <span className="text-slate-600 dark:text-slate-400">Total Dozen Cost</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                {formatUsd(computed.summary.totalDozenCostUsd)} (
+                {formatBdt(computed.summary.totalDozenCostBdt, 0)})
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Order Total ({p.orderQuantity.toLocaleString()} pcs)</span>
-              <span className="font-semibold text-slate-900 tabular-nums">
+              <span className="text-slate-600 dark:text-slate-400">
+                Order Total ({p.orderQuantity.toLocaleString()} pcs)
+              </span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                 {formatUsd(computed.orderTotalUsd)}
               </span>
             </div>
-            <div className="border-t border-slate-200 pt-3 flex items-baseline justify-between">
+            <div className="border-t border-slate-200 dark:border-slate-700 pt-3 flex items-baseline justify-between">
               <div>
-                <span className="text-sm font-semibold text-slate-800 block">Calculated FOB / pc</span>
-                <span className="text-xs text-emerald-700 font-medium tabular-nums">
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 block">
+                  Calculated FOB / pc
+                </span>
+                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">
                   Net Margin: {computed.summary.netMarginPct.toFixed(2)}%
                 </span>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-bold text-indigo-700 tabular-nums">
+                <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-400 tabular-nums">
                   {formatUsd(computed.summary.fobPerPieceUsd)}
                 </p>
-                <p className="text-xs text-slate-500 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                   {formatBdt(computed.summary.fobPerPieceBdt)} / pc
                 </p>
               </div>
@@ -355,8 +375,8 @@ export function DemoCostingPreview() {
           <div
             className={`rounded-xl border p-3.5 text-xs ${
               computed.reverse.isProfitable
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                : 'border-rose-200 bg-rose-50 text-rose-900'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
             }`}
           >
             <div className="flex items-center justify-between font-semibold">

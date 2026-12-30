@@ -264,10 +264,10 @@ export function TeamAccessClient({
     >
       {feedback ? (
         <div
-          className={`mb-5 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
+          className={`mb-5 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm transition-colors ${
             feedback.tone === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-900'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              ? 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200'
           }`}
         >
           {feedback.tone === 'error' ? (
@@ -280,8 +280,8 @@ export function TeamAccessClient({
       ) : null}
 
       {/* Add User / Additional Admin Form */}
-      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+      <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
           Add Team Member or Organization Admin
         </h2>
         <form
@@ -289,29 +289,29 @@ export function TeamAccessClient({
           className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end"
         >
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Full Name</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Full Name</span>
             <input
               type="text"
               required
               value={inviteName}
               onChange={(e) => setInviteName(e.target.value)}
               placeholder="e.g. Arif Hossain"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Work Email</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Work Email</span>
             <input
               type="email"
               required
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               placeholder="arif@factory.com"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Initial Password</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Initial Password</span>
             <input
               type="password"
               required
@@ -319,15 +319,15 @@ export function TeamAccessClient({
               value={invitePassword}
               onChange={(e) => setInvitePassword(e.target.value)}
               placeholder="Min 8 chars"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Role</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Role</span>
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as UserRole)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm"
+              className="mt-1 w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
             >
               {ORG_ASSIGNABLE_ROLES.map((r) => (
                 <option key={r} value={r}>
@@ -337,19 +337,19 @@ export function TeamAccessClient({
             </select>
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Assigned Categories</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Assigned Categories</span>
             <input
               type="text"
               value={inviteCategories}
               onChange={(e) => setInviteCategories(e.target.value)}
               placeholder="Knit, Woven, Denim"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
             />
           </label>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-indigo-700 hover:shadow-sm disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
             Add User
@@ -358,16 +358,16 @@ export function TeamAccessClient({
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3 transition-colors dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-2">
-            <UserCog className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">
+            <UserCog className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Organization Users ({members.length})
             </h2>
           </div>
 
           {members.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
+            <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
               No organization users found.
             </p>
           ) : (
@@ -382,22 +382,26 @@ export function TeamAccessClient({
                       setSelectedUserId(member.id);
                       setFeedback(null);
                     }}
-                    className={`w-full text-left rounded-xl border p-3.5 transition ${
+                    className={`w-full cursor-pointer text-left rounded-xl border p-3.5 transition-all duration-150 ${
                       isSelected
-                        ? 'border-indigo-500 bg-indigo-50/40'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                        ? 'border-indigo-500 bg-indigo-50/40 shadow-xs dark:border-indigo-500 dark:bg-indigo-950/40'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-slate-700 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-slate-900">{member.name}</span>
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        {member.name}
+                      </span>
                       <StatusBadge
                         label={ROLE_DISPLAY[member.role]}
                         tone={member.role === 'ORG_ROOT_ADMIN' ? 'indigo' : 'slate'}
                       />
                     </div>
-                    <p className="mt-1 text-xs text-slate-500 truncate">{member.email}</p>
+                    <p className="mt-1 text-xs text-slate-500 truncate dark:text-slate-400">
+                      {member.email}
+                    </p>
                     {member.assignedCategories.length > 0 ? (
-                      <p className="mt-1 text-[11px] text-indigo-700">
+                      <p className="mt-1 text-[11px] text-indigo-700 dark:text-indigo-300">
                         Categories: {member.assignedCategories.join(', ')}
                       </p>
                     ) : null}
@@ -409,29 +413,35 @@ export function TeamAccessClient({
         </div>
 
         {selectedMember ? (
-          <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-5 transition-colors dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
               <div>
-                <h2 className="text-base font-bold text-slate-900">{selectedMember.name}</h2>
-                <p className="text-xs text-slate-500">{selectedMember.email}</p>
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                  {selectedMember.name}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {selectedMember.email}
+                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 {selectedMember.role === 'ORG_ROOT_ADMIN' ? (
-                  <div className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">
+                  <div className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
                     <ShieldCheck className="h-4 w-4" />
                     Org Admin (Full Access)
                   </div>
                 ) : null}
                 <label className="text-xs">
-                  <span className="font-semibold text-slate-600 mr-2">Role:</span>
+                  <span className="font-semibold text-slate-600 mr-2 dark:text-slate-300">
+                    Role:
+                  </span>
                   <select
                     disabled={saving}
                     value={selectedMember.role}
                     onChange={(e) =>
                       handleRoleChange(selectedMember, e.target.value as UserRole)
                     }
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 disabled:opacity-50"
+                    className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                   >
                     {ORG_ASSIGNABLE_ROLES.map((r) => (
                       <option key={r} value={r}>
@@ -443,11 +453,13 @@ export function TeamAccessClient({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 uppercase tracking-wider text-slate-500">
+                <thead className="border-b border-slate-200 bg-slate-50 uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
                   <tr>
-                    <th className="sticky left-0 z-10 bg-slate-50 px-3 py-2.5">Section</th>
+                    <th className="sticky left-0 z-10 bg-slate-50 px-3 py-2.5 dark:bg-slate-950">
+                      Section
+                    </th>
                     {ACTIONS.map((action) => (
                       <th key={action} className="px-3 py-2.5 text-center">
                         {action}
@@ -455,19 +467,25 @@ export function TeamAccessClient({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {SECTION_KEYS.map((section) => {
                     const perm = selectedMember.permissions[section] ?? {};
                     return (
-                      <tr key={section} className="hover:bg-slate-50/75">
-                        <td className="sticky left-0 z-10 bg-white px-3 py-3 font-semibold text-slate-800 whitespace-nowrap">
+                      <tr
+                        key={section}
+                        className="transition-colors hover:bg-slate-50/75 dark:hover:bg-slate-800/50"
+                      >
+                        <td className="sticky left-0 z-10 bg-white px-3 py-3 font-semibold text-slate-800 whitespace-nowrap dark:bg-slate-900 dark:text-slate-100">
                           {SECTION_LABELS[section]}
                         </td>
                         {ACTIONS.map((action) => {
                           const isApprove = action === 'approve';
                           if (isApprove && section !== 'approvals') {
                             return (
-                              <td key={action} className="px-3 py-3 text-center text-slate-300">
+                              <td
+                                key={action}
+                                className="px-3 py-3 text-center text-slate-300 dark:text-slate-600"
+                              >
                                 —
                               </td>
                             );
@@ -487,7 +505,7 @@ export function TeamAccessClient({
                                   handlePermissionToggle(selectedMember, section, action)
                                 }
                                 aria-label={`${selectedMember.name} ${section} ${action}`}
-                                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50"
+                                className="h-4 w-4 cursor-pointer rounded border-slate-300 text-indigo-600 transition-transform hover:scale-110 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-950"
                               />
                             </td>
                           );
@@ -499,10 +517,11 @@ export function TeamAccessClient({
               </table>
             </div>
 
-            <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-              <strong>Governance Policy:</strong> Organizations support multiple Org Admins and
-              Category Admins. Merchandisers cannot self-approve, Viewers are strictly read-only,
-              and all permission updates are recorded in the audit trail.
+            <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+              <strong className="text-slate-800 dark:text-slate-200">Governance Policy:</strong>{' '}
+              Organizations support multiple Org Admins and Category Admins. Merchandisers cannot
+              self-approve, Viewers are strictly read-only, and all permission updates are recorded
+              in the audit trail.
             </p>
           </div>
         ) : null}

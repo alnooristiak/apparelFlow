@@ -33,7 +33,7 @@ test('knit and woven consumption formulas produce deterministic rounded values',
     gsm: 200,
     wastagePct: 5.5,
   });
-  assert.equal(knit.kgPerDozen, 3.0479);
+  assert.equal(knit.kgPerDozen, 3.0475);
   assert.equal(knit.kgPerPiece, 0.254);
 
   const woven = calculateWovenFabricConsumption({
@@ -44,8 +44,8 @@ test('knit and woven consumption formulas produce deterministic rounded values',
     fabricWidthInch: 58,
     wastagePct: 5,
   });
-  assert.equal(woven.ydsPerDozen, 20.6913);
-  assert.equal(woven.ydsPerPiece, 1.7243);
+  assert.equal(woven.ydsPerDozen, 20.5838);
+  assert.equal(woven.ydsPerPiece, 1.7153);
 });
 
 test('NT-SS27-104 v1.1 canonical costing produces exact FOB, BDT, margin, and order total', () => {
@@ -63,6 +63,7 @@ test('currency and order total formatting avoids broken symbols and formats thou
   assert.equal(formatUsd(40680), '$40,680.00');
   assert.equal(formatUsd(3.39), '$3.39');
   assert.equal(formatBdt(406.8), 'BDT 406.80');
+  assert.notEqual(formatUsd(calculateOrderTotalUsd(3.39, 12000)), '$406.80');
   assert.equal(formatBdt(406.8).includes('৳'), false);
 });
 

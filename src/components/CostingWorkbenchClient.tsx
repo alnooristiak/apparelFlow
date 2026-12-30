@@ -753,7 +753,7 @@ export function CostingWorkbenchClient({
               disabled={busy}
               value={currentUser.email}
               onChange={(e) => handleDemoPersonaSwitch(e.target.value)}
-              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900"
+              className="cursor-pointer rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900 transition-colors hover:border-amber-400 focus:outline-none dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-200 dark:hover:border-amber-700"
             >
               {demoPersonas.map((u) => (
                 <option key={u.id} value={u.email}>
@@ -770,7 +770,7 @@ export function CostingWorkbenchClient({
               setActiveVersionId(e.target.value);
               setFeedback(null);
             }}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
           >
             {versions.map((v) => (
               <option key={v.id} value={v.id}>
@@ -784,7 +784,7 @@ export function CostingWorkbenchClient({
               type="button"
               disabled={busy}
               onClick={() => handleSaveOrBranch('update_draft')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-all duration-150 hover:bg-slate-800 hover:shadow-xs disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-500"
             >
               <Save className="h-3.5 w-3.5" />
               Save Draft
@@ -795,7 +795,7 @@ export function CostingWorkbenchClient({
             type="button"
             disabled={busy}
             onClick={() => handleSaveOrBranch('create_version')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
           >
             <CopyPlus className="h-3.5 w-3.5" />
             New Revision
@@ -805,10 +805,10 @@ export function CostingWorkbenchClient({
     >
       {feedback ? (
         <div
-          className={`mb-5 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
+          className={`mb-5 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm transition-colors ${
             feedback.tone === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-900'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              ? 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200'
           }`}
         >
           {feedback.tone === 'error' ? (
@@ -821,7 +821,7 @@ export function CostingWorkbenchClient({
       ) : null}
 
       {readOnly ? (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200">
           <div className="flex items-center gap-2 font-medium">
             <Lock className="h-4 w-4 shrink-0" />
             <span>
@@ -834,7 +834,7 @@ export function CostingWorkbenchClient({
       ) : null}
 
       {activeVersion.rejectionReason ? (
-        <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+        <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200">
           <span className="font-bold uppercase tracking-wider block">
             Latest {activeVersion.approvalStatus.replaceAll('_', ' ')} Reason
           </span>
@@ -843,7 +843,7 @@ export function CostingWorkbenchClient({
       ) : null}
 
       {/* Mobile & Tablet Sticky Live Summary Bar (< 1024px) */}
-      <div className="lg:hidden sticky top-14 md:top-0 z-20 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-white shadow-md">
+      <div className="lg:hidden sticky top-14 md:top-0 z-20 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-white shadow-md dark:border dark:border-slate-800 dark:bg-slate-950">
         <div className="flex items-center gap-3">
           <div>
             <span className="block text-[10px] uppercase tracking-wider text-slate-400">FOB / pc</span>
@@ -867,8 +867,8 @@ export function CostingWorkbenchClient({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start pb-20 lg:pb-0">
         <div className="lg:col-span-8 space-y-6">
           {/* Tabs Container */}
-          <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-            <div className="flex overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-1">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden transition-colors dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2 gap-1 dark:border-slate-800 dark:bg-slate-950">
               {(
                 [
                   ['GENERAL', 'General / FX'],
@@ -882,10 +882,10 @@ export function CostingWorkbenchClient({
                   key={tabKey}
                   type="button"
                   onClick={() => setActiveTab(tabKey)}
-                  className={`whitespace-nowrap rounded-t-lg px-3.5 py-2.5 text-xs font-semibold border-b-2 transition ${
+                  className={`cursor-pointer whitespace-nowrap rounded-t-lg px-3.5 py-2.5 text-xs font-semibold border-b-2 transition-all duration-150 ${
                     activeTab === tabKey
-                      ? 'border-indigo-600 bg-white text-indigo-700'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
+                      ? 'border-indigo-600 bg-white text-indigo-700 dark:border-indigo-400 dark:bg-slate-900 dark:text-indigo-300'
+                      : 'border-transparent text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900/60 dark:hover:text-slate-100'
                   }`}
                 >
                   {label}
@@ -897,34 +897,40 @@ export function CostingWorkbenchClient({
               {activeTab === 'GENERAL' ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="block text-xs">
-                    <span className="font-semibold text-slate-600">Style Name</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      Style Name
+                    </span>
                     <input
                       type="text"
                       value={styleName}
                       onChange={(e) => setStyleName(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                   <label className="block text-xs">
-                    <span className="font-semibold text-slate-600">Season</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">Season</span>
                     <input
                       type="text"
                       value={season}
                       onChange={(e) => setSeason(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                   <label className="block text-xs">
-                    <span className="font-semibold text-slate-600">Order Quantity (pcs)</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      Order Quantity (pcs)
+                    </span>
                     <input
                       type="number"
                       value={orderQuantity}
                       onChange={(e) => setOrderQuantity(Math.max(1, Number(e.target.value)))}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                   <label className="block text-xs">
-                    <span className="font-semibold text-slate-600">FX Rate (BDT / USD)</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      FX Rate (BDT / USD)
+                    </span>
                     <input
                       type="number"
                       value={activeVersion.exchangeRate}
@@ -934,11 +940,13 @@ export function CostingWorkbenchClient({
                           exchangeRate: Math.max(1, Number(e.target.value)),
                         }))
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                   <label className="block text-xs">
-                    <span className="font-semibold text-slate-600">Commercial Cost (%)</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      Commercial Cost (%)
+                    </span>
                     <input
                       type="number"
                       step="0.25"
@@ -949,11 +957,13 @@ export function CostingWorkbenchClient({
                           commercialCostPct: Math.max(0, Number(e.target.value)),
                         }))
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                   <label className="block text-xs">
-                    <span className="font-semibold text-slate-600">Profit Margin (%)</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      Profit Margin (%)
+                    </span>
                     <input
                       type="number"
                       step="0.5"
@@ -964,11 +974,13 @@ export function CostingWorkbenchClient({
                           profitMarginPct: Math.max(0, Number(e.target.value)),
                         }))
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                   <label className="block text-xs">
-                    <span className="font-semibold text-slate-600">Buyer Target FOB ($/pc)</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      Buyer Target FOB ($/pc)
+                    </span>
                     <input
                       type="number"
                       step="0.05"
@@ -979,18 +991,20 @@ export function CostingWorkbenchClient({
                           targetFobUsd: Math.max(0.01, Number(e.target.value)),
                         }))
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                   <label className="block text-xs sm:col-span-2">
-                    <span className="font-semibold text-slate-600">Version Change Reason</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      Version Change Reason
+                    </span>
                     <input
                       type="text"
                       value={activeVersion.changeReason}
                       onChange={(e) =>
                         updateLocalVersion((v) => ({ ...v, changeReason: e.target.value }))
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
                     />
                   </label>
                 </div>
@@ -998,8 +1012,8 @@ export function CostingWorkbenchClient({
 
               {activeTab === 'FABRIC' ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-slate-800">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                       Fabric Consumption Lines (Direct, Knit kg/dz, Woven yds/dz)
                     </h3>
                     <button
@@ -1031,7 +1045,7 @@ export function CostingWorkbenchClient({
                           ],
                         }))
                       }
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add Fabric
@@ -1043,11 +1057,11 @@ export function CostingWorkbenchClient({
                     return (
                       <div
                         key={fab.id}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-bold text-slate-900">
+                            <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                               {fab.name} ({fab.placement})
                             </span>
                             <select
@@ -1061,7 +1075,7 @@ export function CostingWorkbenchClient({
                                   ),
                                 }));
                               }}
-                              className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold"
+                              className="cursor-pointer rounded border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                             >
                               <option value="DIRECT">Direct Cons/pc</option>
                               <option value="KNIT">Knit Formula (kg/dz)</option>
@@ -1070,7 +1084,7 @@ export function CostingWorkbenchClient({
                           </div>
 
                           <div className="flex items-center gap-3 text-xs">
-                            <span className="font-semibold text-indigo-700 tabular-nums">
+                            <span className="font-semibold text-indigo-700 tabular-nums dark:text-indigo-400">
                               {line.qtyPerDozen.toFixed(4)} {line.unitLabel} •{' '}
                               {formatUsd(line.costPerDozen)}/dz
                             </span>
@@ -1083,7 +1097,7 @@ export function CostingWorkbenchClient({
                                     fabrics: v.fabrics.filter((item) => item.id !== fab.id),
                                   }))
                                 }
-                                className="text-rose-600 hover:text-rose-800"
+                                className="cursor-pointer text-rose-600 transition-colors hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300"
                                 aria-label="Remove fabric line"
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -1095,7 +1109,9 @@ export function CostingWorkbenchClient({
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                           {fab.mode === 'DIRECT' ? (
                             <label className="text-xs">
-                              <span className="text-slate-600">Net Cons/pc ({fab.unit})</span>
+                              <span className="text-slate-600 dark:text-slate-400">
+                                Net Cons/pc ({fab.unit})
+                              </span>
                               <input
                                 type="number"
                                 step="0.001"
@@ -1113,13 +1129,15 @@ export function CostingWorkbenchClient({
                                     ),
                                   }))
                                 }
-                                className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm tabular-nums"
+                                className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                               />
                             </label>
                           ) : (
                             <>
                               <label className="text-xs">
-                                <span className="text-slate-600">Body Len (cm)</span>
+                                <span className="text-slate-600 dark:text-slate-400">
+                                  Body Len (cm)
+                                </span>
                                 <input
                                   type="number"
                                   value={fab.bodyLength}
@@ -1136,12 +1154,14 @@ export function CostingWorkbenchClient({
                                       ),
                                     }))
                                   }
-                                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm tabular-nums"
+                                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                                 />
                               </label>
                               {fab.mode === 'KNIT' ? (
                                 <label className="text-xs">
-                                  <span className="text-slate-600">Sleeve Len (cm)</span>
+                                  <span className="text-slate-600 dark:text-slate-400">
+                                    Sleeve Len (cm)
+                                  </span>
                                   <input
                                     type="number"
                                     value={fab.sleeveLength}
@@ -1158,12 +1178,14 @@ export function CostingWorkbenchClient({
                                         ),
                                       }))
                                     }
-                                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm tabular-nums"
+                                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                                   />
                                 </label>
                               ) : (
                                 <label className="text-xs">
-                                  <span className="text-slate-600">Width (inch)</span>
+                                  <span className="text-slate-600 dark:text-slate-400">
+                                    Width (inch)
+                                  </span>
                                   <input
                                     type="number"
                                     value={fab.fabricWidthInch}
@@ -1180,12 +1202,14 @@ export function CostingWorkbenchClient({
                                         ),
                                       }))
                                     }
-                                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm tabular-nums"
+                                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                                   />
                                 </label>
                               )}
                               <label className="text-xs">
-                                <span className="text-slate-600">Half Chest (cm)</span>
+                                <span className="text-slate-600 dark:text-slate-400">
+                                  Half Chest (cm)
+                                </span>
                                 <input
                                   type="number"
                                   value={fab.halfChest}
@@ -1202,14 +1226,14 @@ export function CostingWorkbenchClient({
                                       ),
                                     }))
                                   }
-                                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm tabular-nums"
+                                  className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                                 />
                               </label>
                             </>
                           )}
 
                           <label className="text-xs">
-                            <span className="text-slate-600">Wastage (%)</span>
+                            <span className="text-slate-600 dark:text-slate-400">Wastage (%)</span>
                             <input
                               type="number"
                               step="0.5"
@@ -1224,12 +1248,14 @@ export function CostingWorkbenchClient({
                                   ),
                                 }))
                               }
-                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm tabular-nums"
+                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                             />
                           </label>
 
                           <label className="text-xs">
-                            <span className="text-slate-600">Unit Rate ($)</span>
+                            <span className="text-slate-600 dark:text-slate-400">
+                              Unit Rate ($)
+                            </span>
                             <input
                               type="number"
                               step="0.1"
@@ -1244,7 +1270,7 @@ export function CostingWorkbenchClient({
                                   ),
                                 }))
                               }
-                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm tabular-nums"
+                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                             />
                           </label>
                         </div>
@@ -1256,15 +1282,15 @@ export function CostingWorkbenchClient({
 
               {activeTab === 'TRIMS' ? (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-slate-700">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Master Material Quick-Fill:
                       </span>
                       <select
                         value={quickTrimMaterialId}
                         onChange={(e) => setQuickTrimMaterialId(e.target.value)}
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                       >
                         {trimCatalog.map((mat) => (
                           <option key={mat.id} value={mat.id}>
@@ -1276,7 +1302,7 @@ export function CostingWorkbenchClient({
                     <button
                       type="button"
                       onClick={handleQuickFillTrim}
-                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Quick-Add Trim
@@ -1289,16 +1315,18 @@ export function CostingWorkbenchClient({
                       return (
                         <div
                           key={trim.id}
-                          className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-12 sm:items-center"
+                          className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 p-3 transition-colors hover:border-slate-300 sm:grid-cols-12 sm:items-center dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-slate-700"
                         >
                           <div className="sm:col-span-4">
-                            <p className="text-sm font-semibold text-slate-900">{trim.name}</p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                              {trim.name}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                               {trim.category} • Unit: {trim.unit}
                             </p>
                           </div>
                           <label className="sm:col-span-2 text-xs">
-                            <span className="text-slate-500">Cons/pc</span>
+                            <span className="text-slate-500 dark:text-slate-400">Cons/pc</span>
                             <input
                               type="number"
                               step="0.01"
@@ -1316,11 +1344,11 @@ export function CostingWorkbenchClient({
                                   ),
                                 }))
                               }
-                              className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm tabular-nums"
+                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                             />
                           </label>
                           <label className="sm:col-span-2 text-xs">
-                            <span className="text-slate-500">Wastage %</span>
+                            <span className="text-slate-500 dark:text-slate-400">Wastage %</span>
                             <input
                               type="number"
                               step="0.5"
@@ -1335,11 +1363,11 @@ export function CostingWorkbenchClient({
                                   ),
                                 }))
                               }
-                              className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm tabular-nums"
+                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                             />
                           </label>
                           <label className="sm:col-span-2 text-xs">
-                            <span className="text-slate-500">Rate ($)</span>
+                            <span className="text-slate-500 dark:text-slate-400">Rate ($)</span>
                             <input
                               type="number"
                               step="0.005"
@@ -1354,11 +1382,11 @@ export function CostingWorkbenchClient({
                                   ),
                                 }))
                               }
-                              className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm tabular-nums"
+                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                             />
                           </label>
                           <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
-                            <span className="text-sm font-semibold text-slate-900 tabular-nums">
+                            <span className="text-sm font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                               {formatUsd(line.costPerPc, 4)}
                             </span>
                             <button
@@ -1369,7 +1397,7 @@ export function CostingWorkbenchClient({
                                   trims: v.trims.filter((item) => item.id !== trim.id),
                                 }))
                               }
-                              className="text-rose-600 hover:text-rose-800"
+                              className="cursor-pointer text-rose-600 transition-colors hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300"
                               aria-label="Delete trim"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -1384,9 +1412,11 @@ export function CostingWorkbenchClient({
 
               {activeTab === 'CM_OTHER' ? (
                 <div className="space-y-5">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
                     <label className="text-xs">
-                      <span className="font-semibold text-slate-600">SMV (Minutes)</span>
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        SMV (Minutes)
+                      </span>
                       <input
                         type="number"
                         step="0.1"
@@ -1397,11 +1427,13 @@ export function CostingWorkbenchClient({
                             smv: Math.max(0.1, Number(e.target.value)),
                           }))
                         }
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                       />
                     </label>
                     <label className="text-xs">
-                      <span className="font-semibold text-slate-600">Cost / Min (BDT)</span>
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        Cost / Min (BDT)
+                      </span>
                       <input
                         type="number"
                         step="0.25"
@@ -1412,11 +1444,13 @@ export function CostingWorkbenchClient({
                             cpmBdt: Math.max(0, Number(e.target.value)),
                           }))
                         }
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                       />
                     </label>
                     <label className="text-xs">
-                      <span className="font-semibold text-slate-600">Line Efficiency (%)</span>
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        Line Efficiency (%)
+                      </span>
                       <input
                         type="number"
                         value={activeVersion.efficiencyPct}
@@ -1426,14 +1460,14 @@ export function CostingWorkbenchClient({
                             efficiencyPct: Math.max(1, Number(e.target.value)),
                           }))
                         }
-                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                       />
                     </label>
                   </div>
 
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-slate-800">
+                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                         Wash, Print, Embroidery &amp; Other Costs
                       </h3>
                       <button
@@ -1452,7 +1486,7 @@ export function CostingWorkbenchClient({
                             ],
                           }))
                         }
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add Other Cost
@@ -1461,7 +1495,7 @@ export function CostingWorkbenchClient({
                     {activeVersion.otherCosts.map((oc) => (
                       <div
                         key={oc.id}
-                        className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-12 sm:items-center"
+                        className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 p-3 transition-colors hover:border-slate-300 sm:grid-cols-12 sm:items-center dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-slate-700"
                       >
                         <input
                           type="text"
@@ -1474,7 +1508,7 @@ export function CostingWorkbenchClient({
                               ),
                             }))
                           }
-                          className="sm:col-span-4 rounded border border-slate-300 px-2.5 py-1.5 text-sm font-medium"
+                          className="sm:col-span-4 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                         />
                         <input
                           type="text"
@@ -1487,7 +1521,7 @@ export function CostingWorkbenchClient({
                               ),
                             }))
                           }
-                          className="sm:col-span-5 rounded border border-slate-300 px-2.5 py-1.5 text-sm text-slate-600"
+                          className="sm:col-span-5 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-600 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600"
                         />
                         <div className="sm:col-span-3 flex items-center gap-2">
                           <input
@@ -1504,7 +1538,7 @@ export function CostingWorkbenchClient({
                                 ),
                               }))
                             }
-                            className="w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums"
+                            className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                           />
                           <button
                             type="button"
@@ -1514,7 +1548,7 @@ export function CostingWorkbenchClient({
                                 otherCosts: v.otherCosts.filter((item) => item.id !== oc.id),
                               }))
                             }
-                            className="text-rose-600"
+                            className="cursor-pointer text-rose-600 transition-colors hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300"
                             aria-label="Delete other cost"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1528,7 +1562,7 @@ export function CostingWorkbenchClient({
 
               {activeTab === 'SIZE_RATIOS' ? (
                 <div className="space-y-3">
-                  <p className="text-sm font-semibold text-slate-800">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                     Order Size Assortment ({orderQuantity.toLocaleString()} pcs total)
                   </p>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1537,15 +1571,17 @@ export function CostingWorkbenchClient({
                       return (
                         <div
                           key={sr.sizeCode}
-                          className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2"
+                          className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-slate-900">{sr.sizeCode}</span>
-                            <span className="text-xs font-semibold text-indigo-700 tabular-nums">
+                            <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                              {sr.sizeCode}
+                            </span>
+                            <span className="text-xs font-semibold text-indigo-700 tabular-nums dark:text-indigo-400">
                               {qty.toLocaleString()} pcs
                             </span>
                           </div>
-                          <label className="block text-xs text-slate-600">
+                          <label className="block text-xs text-slate-600 dark:text-slate-400">
                             Ratio
                             <input
                               type="number"
@@ -1560,7 +1596,7 @@ export function CostingWorkbenchClient({
                                   )
                                 )
                               }
-                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm tabular-nums"
+                              className="mt-1 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 tabular-nums transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                             />
                           </label>
                         </div>
@@ -1573,15 +1609,15 @@ export function CostingWorkbenchClient({
           </div>
 
           {/* Buyer Quote Share Link Manager */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 transition-colors dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Link2 className="h-4 w-4 text-indigo-600" />
-                <h3 className="text-base font-bold text-slate-900">
+                <Link2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Expiring Buyer Quotation Share Links
                 </h3>
               </div>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 Hides CM, profit margin &amp; wastage; exposes approved FOB, size ratios &amp; terms
               </span>
             </div>
@@ -1589,23 +1625,27 @@ export function CostingWorkbenchClient({
             {activeVersion.approvalStatus === 'APPROVED' ? (
               <form
                 onSubmit={handleCreateQuoteLink}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-12 items-end rounded-xl border border-slate-200 bg-slate-50 p-3.5"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-12 items-end rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60"
               >
                 <label className="sm:col-span-6 text-xs">
-                  <span className="font-semibold text-slate-600">Delivery &amp; Incoterms</span>
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    Delivery &amp; Incoterms
+                  </span>
                   <input
                     type="text"
                     value={shareDeliveryTerms}
                     onChange={(e) => setShareDeliveryTerms(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                   />
                 </label>
                 <label className="sm:col-span-3 text-xs">
-                  <span className="font-semibold text-slate-600">Expires In</span>
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    Expires In
+                  </span>
                   <select
                     value={shareDays}
                     onChange={(e) => setShareDays(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="mt-1 w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
                   >
                     <option value={7}>7 days</option>
                     <option value={14}>14 days</option>
@@ -1615,16 +1655,16 @@ export function CostingWorkbenchClient({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="sm:col-span-3 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
                 >
                   <Link2 className="h-3.5 w-3.5" />
                   Create Share Link
                 </button>
               </form>
             ) : (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-600">
-                Switch to an <strong>APPROVED</strong> version (e.g., v1.0) to generate an
-                external buyer quotation link.
+              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-400">
+                Switch to an <strong className="text-slate-800 dark:text-slate-200">APPROVED</strong>{' '}
+                version (e.g., v1.0) to generate an external buyer quotation link.
               </p>
             )}
 
@@ -1633,28 +1673,30 @@ export function CostingWorkbenchClient({
                 {quoteLinks.map((lnk) => (
                   <div
                     key={lnk.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-slate-700"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
                           {lnk.versionLabel} • {formatUsd(lnk.fobPrice)}/pc
                         </span>
                         <StatusBadge
                           label={lnk.revokedAt ? 'Revoked' : `Expires ${lnk.expiresAt}`}
                           tone={lnk.revokedAt ? 'rose' : 'emerald'}
                         />
-                        <span className="text-slate-500 tabular-nums">
+                        <span className="text-slate-500 tabular-nums dark:text-slate-400">
                           {lnk.viewCount} views
                         </span>
                       </div>
-                      <p className="text-slate-500 mt-0.5">{lnk.deliveryTerms}</p>
+                      <p className="text-slate-500 mt-0.5 dark:text-slate-400">
+                        {lnk.deliveryTerms}
+                      </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/quote/${lnk.token}`}
                         target="_blank"
-                        className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         <ExternalLink className="h-3 w-3" />
                         Preview
@@ -1662,11 +1704,11 @@ export function CostingWorkbenchClient({
                       <button
                         type="button"
                         onClick={() => copyShareUrl(lnk.token)}
-                        className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         {copiedToken === lnk.token ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-600" />
+                            <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                             Copied
                           </>
                         ) : (
@@ -1680,7 +1722,7 @@ export function CostingWorkbenchClient({
                         <button
                           type="button"
                           onClick={() => handleRevokeLink(lnk.id)}
-                          className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-medium text-rose-700 hover:bg-rose-100"
+                          className="cursor-pointer rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-medium text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
                         >
                           Revoke
                         </button>
@@ -1693,10 +1735,10 @@ export function CostingWorkbenchClient({
           </div>
 
           {/* Rejection & Comment Audit Trail */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 transition-colors dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-indigo-600" />
-              <h3 className="text-base font-bold text-slate-900">
+              <MessageSquare className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Approval, Rejection &amp; Comment History
               </h3>
             </div>
@@ -1707,12 +1749,12 @@ export function CostingWorkbenchClient({
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 placeholder="Add costing review note or buyer feedback..."
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
               />
               <button
                 type="submit"
                 disabled={busy || !newComment.trim()}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-500"
               >
                 Post Note
               </button>
@@ -1720,30 +1762,38 @@ export function CostingWorkbenchClient({
 
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {comments.length === 0 ? (
-                <p className="text-xs text-slate-500">No comments or review history yet.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  No comments or review history yet.
+                </p>
               ) : (
                 comments.map((c) => (
                   <div
                     key={c.id}
-                    className={`rounded-lg border p-3 text-xs ${
+                    className={`rounded-lg border p-3 text-xs transition-colors ${
                       c.kind === 'REJECTED' || c.kind === 'REVISION_REQUESTED'
-                        ? 'border-rose-200 bg-rose-50/70'
+                        ? 'border-rose-200 bg-rose-50/70 dark:border-rose-900/60 dark:bg-rose-950/40'
                         : c.kind === 'APPROVED'
-                          ? 'border-emerald-200 bg-emerald-50/60'
-                          : 'border-slate-200 bg-slate-50'
+                          ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/40'
+                          : 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900">{c.authorName}</span>
+                        <span className="font-bold text-slate-900 dark:text-slate-100">
+                          {c.authorName}
+                        </span>
                         <StatusBadge label={c.kind} />
                         {c.versionLabel ? (
-                          <span className="font-mono text-slate-500">{c.versionLabel}</span>
+                          <span className="font-mono text-slate-500 dark:text-slate-400">
+                            {c.versionLabel}
+                          </span>
                         ) : null}
                       </div>
-                      <span className="tabular-nums text-slate-400">{c.createdAt}</span>
+                      <span className="tabular-nums text-slate-400 dark:text-slate-500">
+                        {c.createdAt}
+                      </span>
                     </div>
-                    <p className="mt-1.5 text-slate-800">{c.body}</p>
+                    <p className="mt-1.5 text-slate-800 dark:text-slate-200">{c.body}</p>
                   </div>
                 ))
               )}
@@ -1753,62 +1803,62 @@ export function CostingWorkbenchClient({
 
         {/* Right Sticky Live Summary & Approval Controls */}
         <aside className="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 transition-colors dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Live Cost Summary ({activeVersion.versionLabel})
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-400 dark:text-slate-500">
                   Created by {activeVersion.createdByName}
                 </p>
               </div>
               <StatusBadge label={activeVersion.approvalStatus} />
             </div>
 
-            <div className="space-y-2.5 text-sm border-t border-slate-200 pt-3">
+            <div className="space-y-2.5 text-sm border-t border-slate-200 pt-3 dark:border-slate-800">
               <div className="flex justify-between">
-                <span className="text-slate-600">Fabric / pc</span>
-                <span className="font-semibold tabular-nums">
+                <span className="text-slate-600 dark:text-slate-400">Fabric / pc</span>
+                <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                   {formatUsd(calculations.fabricCostPerPcUsd, 4)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Trims / pc</span>
-                <span className="font-semibold tabular-nums">
+                <span className="text-slate-600 dark:text-slate-400">Trims / pc</span>
+                <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                   {formatUsd(calculations.trimsCostPerPcUsd, 4)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">
+                <span className="text-slate-600 dark:text-slate-400">
                   CM / pc ({formatBdt(calculations.cm.cmPerPieceBdt)})
                 </span>
-                <span className="font-semibold tabular-nums">
+                <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                   {formatUsd(calculations.cm.cmPerPieceUsd ?? 0, 4)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">Other Costs / pc</span>
-                <span className="font-semibold tabular-nums">
+                <span className="text-slate-600 dark:text-slate-400">Other Costs / pc</span>
+                <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                   {formatUsd(calculations.otherCostPerPcUsd, 4)}
                 </span>
               </div>
-              <div className="flex justify-between text-xs text-slate-500">
+              <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Total Cost / Dozen</span>
-                <span className="font-semibold tabular-nums">
+                <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-200">
                   {formatUsd(calculations.summary.totalDozenCostUsd)} (
                   {formatBdt(calculations.summary.totalDozenCostBdt, 0)})
                 </span>
               </div>
-              <div className="flex justify-between text-xs text-slate-600">
+              <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300">
                 <span>Order Total ({orderQuantity.toLocaleString()} pcs)</span>
-                <span className="font-bold text-slate-900 tabular-nums">
+                <span className="font-bold text-slate-900 tabular-nums dark:text-slate-100">
                   {formatUsd(calculations.orderTotalUsd)}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl bg-slate-900 p-4 text-white">
+            <div className="rounded-xl bg-slate-900 p-4 text-white dark:border dark:border-slate-800 dark:bg-slate-950">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                   Quoted FOB / pc
@@ -1824,10 +1874,10 @@ export function CostingWorkbenchClient({
             </div>
 
             <div
-              className={`rounded-xl border p-3.5 text-xs ${
+              className={`rounded-xl border p-3.5 text-xs transition-colors ${
                 calculations.reverse.isProfitable
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                  : 'border-rose-200 bg-rose-50 text-rose-900'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200'
+                  : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200'
               }`}
             >
               <div className="flex items-center justify-between font-bold">
@@ -1842,8 +1892,8 @@ export function CostingWorkbenchClient({
               </p>
             </div>
 
-            <div className="border-t border-slate-200 pt-3 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="border-t border-slate-200 pt-3 space-y-2 dark:border-slate-800">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Maker-Checker Approval Controls
               </p>
               <div className="grid grid-cols-1 gap-2">
@@ -1851,7 +1901,7 @@ export function CostingWorkbenchClient({
                   type="button"
                   disabled={busy}
                   onClick={() => handleApprovalDecision('SUBMIT')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
                   <Send className="h-3.5 w-3.5" />
                   Submit for Approval
@@ -1861,7 +1911,7 @@ export function CostingWorkbenchClient({
                     type="button"
                     disabled={busy}
                     onClick={() => handleApprovalDecision('APPROVE')}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-emerald-700 disabled:opacity-50"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Approve &amp; Lock
@@ -1870,7 +1920,7 @@ export function CostingWorkbenchClient({
                     type="button"
                     disabled={busy}
                     onClick={() => setDecisionPrompt('REJECT')}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white transition-all duration-150 hover:bg-rose-700 disabled:opacity-50"
                   >
                     <XCircle className="h-3.5 w-3.5" />
                     Reject / Revise
@@ -1879,15 +1929,15 @@ export function CostingWorkbenchClient({
               </div>
 
               {decisionPrompt ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 space-y-2.5 mt-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-rose-900">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 space-y-2.5 mt-2 dark:border-rose-900/60 dark:bg-rose-950/50">
+                  <div className="flex items-center justify-between text-xs font-bold text-rose-900 dark:text-rose-200">
                     <span>Required Decision Reason</span>
                     <select
                       value={decisionPrompt}
                       onChange={(e) =>
                         setDecisionPrompt(e.target.value as 'REJECT' | 'REVISION_REQUESTED')
                       }
-                      className="rounded border border-rose-300 bg-white px-2 py-0.5 text-[11px]"
+                      className="cursor-pointer rounded border border-rose-300 bg-white px-2 py-0.5 text-[11px] text-slate-900 dark:border-rose-800 dark:bg-slate-900 dark:text-slate-100"
                     >
                       <option value="REJECT">Reject</option>
                       <option value="REVISION_REQUESTED">Request Revision</option>
@@ -1898,14 +1948,14 @@ export function CostingWorkbenchClient({
                     value={decisionReason}
                     onChange={(e) => setDecisionReason(e.target.value)}
                     placeholder="Explain target FOB, wastage, or SMV discrepancy..."
-                    className="w-full rounded-lg border border-rose-300 bg-white p-2 text-xs focus:outline-none"
+                    className="w-full rounded-lg border border-rose-300 bg-white p-2 text-xs text-slate-900 focus:outline-none dark:border-rose-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                   <div className="flex gap-2">
                     <button
                       type="button"
                       disabled={busy || decisionReason.trim().length < 3}
                       onClick={() => handleApprovalDecision(decisionPrompt, decisionReason)}
-                      className="flex-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                      className="flex-1 cursor-pointer rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-50"
                     >
                       Confirm Decision
                     </button>
@@ -1915,7 +1965,7 @@ export function CostingWorkbenchClient({
                         setDecisionPrompt(null);
                         setDecisionReason('');
                       }}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+                      className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Cancel
                     </button>
@@ -1928,13 +1978,13 @@ export function CostingWorkbenchClient({
       </div>
 
       {/* Mobile & Tablet Bottom Sticky Action Bar (< 1024px) */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-2">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-2 transition-colors dark:border-slate-800 dark:bg-slate-900/95">
         {!readOnly ? (
           <button
             type="button"
             disabled={busy}
             onClick={() => handleSaveOrBranch('update_draft')}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+            className="flex-1 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-indigo-600 dark:hover:bg-indigo-500"
           >
             <Save className="h-3.5 w-3.5" />
             Save Draft
@@ -1944,7 +1994,7 @@ export function CostingWorkbenchClient({
             type="button"
             disabled={busy}
             onClick={() => handleSaveOrBranch('create_version')}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+            className="flex-1 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
           >
             <CopyPlus className="h-3.5 w-3.5" />
             New Revision
@@ -1954,14 +2004,14 @@ export function CostingWorkbenchClient({
           type="button"
           disabled={busy || readOnly}
           onClick={() => handleApprovalDecision('SUBMIT')}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 disabled:opacity-50"
+          className="flex-1 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800"
         >
           <Send className="h-3.5 w-3.5" />
           Submit
         </button>
         <Link
           href="/dashboard/reports"
-          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           Export
         </Link>

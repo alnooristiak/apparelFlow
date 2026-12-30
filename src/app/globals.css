@@ -1,15 +1,42 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   html,
   body {
     overflow-x: hidden;
-    background-color: #f8fafc;
-    color: #0f172a;
     -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  a,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled) {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  html,
+  body,
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
 }

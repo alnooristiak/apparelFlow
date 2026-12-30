@@ -306,7 +306,7 @@ export function SuperAdminConsoleClient({
       }
     >
       {errorMsg ? (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -339,8 +339,8 @@ export function SuperAdminConsoleClient({
         />
       </section>
 
-      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
           Provision Customer Organization
         </h2>
         <form
@@ -348,53 +348,53 @@ export function SuperAdminConsoleClient({
           className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end"
         >
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Organization Name</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Organization Name</span>
             <input
               type="text"
               required
               placeholder="e.g. Horizon Knit Composite"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Tenant Slug</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Tenant Slug</span>
             <input
               type="text"
               required
               placeholder="e.g. horizon-knit"
               value={newSlug}
               onChange={(e) => setNewSlug(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600"
             />
           </label>
           <label className="block text-xs">
-            <span className="font-medium text-slate-600">Plan Tier</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300">Plan Tier</span>
             <select
               value={newPlan}
               onChange={(e) =>
                 setNewPlan(e.target.value as 'STARTER' | 'GROWTH' | 'ENTERPRISE')
               }
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600"
             >
               <option value="STARTER">Starter (10 seats / 100 sheets)</option>
               <option value="GROWTH">Growth (25 seats / 500 sheets)</option>
               <option value="ENTERPRISE">Enterprise (100 seats / 5,000 sheets)</option>
             </select>
           </label>
-          <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:border-slate-600">
             <input
               type="checkbox"
               checked={grantOnCreate}
               onChange={(e) => setGrantOnCreate(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              className="h-4 w-4 cursor-pointer rounded border-slate-300 text-indigo-600"
             />
             Grant customer access immediately
           </label>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-indigo-700 hover:shadow-sm"
           >
             <Plus className="h-4 w-4" />
             Create Organization
@@ -404,12 +404,12 @@ export function SuperAdminConsoleClient({
 
       <section className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-7 space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Tenant Organizations &amp; Module Gates
               </h2>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 Click an organization to inspect pre/post access
               </span>
             </div>
@@ -421,10 +421,10 @@ export function SuperAdminConsoleClient({
                 return (
                   <div
                     key={org.id}
-                    className={`rounded-xl border p-4 transition ${
+                    className={`rounded-xl border p-4 transition-all duration-150 ${
                       isSelected
-                        ? 'border-indigo-500 bg-indigo-50/30'
-                        : 'border-slate-200 bg-white'
+                        ? 'border-indigo-500 bg-indigo-50/30 shadow-xs dark:border-indigo-500 dark:bg-indigo-950/30'
+                        : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-slate-700'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -433,7 +433,7 @@ export function SuperAdminConsoleClient({
                           <button
                             type="button"
                             onClick={() => setSelectedOrgId(org.id)}
-                            className="text-left text-sm font-bold text-slate-900 hover:text-indigo-700"
+                            className="cursor-pointer text-left text-sm font-bold text-slate-900 transition-colors hover:text-indigo-700 dark:text-slate-100 dark:hover:text-indigo-400"
                           >
                             {org.name}
                           </button>
@@ -443,7 +443,7 @@ export function SuperAdminConsoleClient({
                             tone={org.isActive ? 'emerald' : 'amber'}
                           />
                         </div>
-                        <p className="mt-1 text-xs text-slate-500 tabular-nums">
+                        <p className="mt-1 text-xs text-slate-500 tabular-nums dark:text-slate-400">
                           Slug: <span className="font-mono">{org.slug}</span> • Seats:{' '}
                           {org.activeUsers}/{org.maxUsers} • Sheets: {org.costingSheetsCount}/
                           {org.maxCostingSheets}
@@ -454,7 +454,7 @@ export function SuperAdminConsoleClient({
                         <button
                           type="button"
                           onClick={() => setSelectedOrgId(org.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           Inspect
@@ -463,7 +463,7 @@ export function SuperAdminConsoleClient({
                           type="button"
                           disabled={isBusy}
                           onClick={() => toggleCustomerAccess(org)}
-                          className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 ${
+                          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-all duration-150 disabled:opacity-50 ${
                             org.isActive
                               ? 'bg-rose-600 hover:bg-rose-700'
                               : 'bg-emerald-600 hover:bg-emerald-700'
@@ -484,8 +484,8 @@ export function SuperAdminConsoleClient({
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-3 border-t border-slate-200/80">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                    <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2 dark:text-slate-400">
                         Allowed Modules &amp; Sections
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -497,10 +497,10 @@ export function SuperAdminConsoleClient({
                               type="button"
                               disabled={isBusy}
                               onClick={() => toggleSectionAccess(org, section)}
-                              className={`rounded-md border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
+                              className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-all duration-150 disabled:opacity-50 ${
                                 enabled
-                                  ? 'border-indigo-300 bg-indigo-50 text-indigo-800'
-                                  : 'border-slate-200 bg-slate-50 text-slate-400 hover:text-slate-600'
+                                  ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60'
+                                  : 'border-slate-200 bg-slate-50 text-slate-400 hover:border-slate-300 hover:text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500 dark:hover:border-slate-700 dark:hover:text-slate-300'
                               }`}
                             >
                               {enabled ? 'Enabled: ' : '+ '}
@@ -519,17 +519,19 @@ export function SuperAdminConsoleClient({
 
         <div className="xl:col-span-5 space-y-4">
           {selectedOrg ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
-                <Eye className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900">
+              <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200">
+                <Eye className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
                 <span>READ-ONLY INSPECTION MODE</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                     Read-Only Section Inspector
                   </p>
-                  <h3 className="text-base font-bold text-slate-900">{selectedOrg.name}</h3>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                    {selectedOrg.name}
+                  </h3>
                 </div>
                 <StatusBadge
                   label={selectedOrg.isActive ? 'Post-Access View' : 'Pre-Access View'}
@@ -537,7 +539,7 @@ export function SuperAdminConsoleClient({
                 />
               </div>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Inspect any tenant module before or after granting customer access. Every
                 inspection records an immutable audit event.
               </p>
@@ -548,10 +550,10 @@ export function SuperAdminConsoleClient({
                     key={sec}
                     type="button"
                     onClick={() => handleInspectSection(sec)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                    className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                       inspectedSection === sec
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        ? 'bg-slate-900 text-white dark:bg-indigo-600'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
                     {SECTION_LABELS[sec]}
@@ -559,16 +561,16 @@ export function SuperAdminConsoleClient({
                 ))}
               </div>
 
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs space-y-2">
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs space-y-2 dark:border-slate-800 dark:bg-slate-950/60">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">
                     Inspecting: {SECTION_LABELS[inspectedSection]}
                   </span>
                   <span
                     className={`font-semibold ${
                       selectedOrg.allowedSections.includes(inspectedSection)
-                        ? 'text-emerald-700'
-                        : 'text-amber-700'
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
                     {selectedOrg.allowedSections.includes(inspectedSection)
@@ -578,19 +580,21 @@ export function SuperAdminConsoleClient({
                 </div>
 
                 {inspectedSection === 'costing' || inspectedSection === 'approvals' ? (
-                  <div className="space-y-1.5 pt-2 border-t border-slate-200">
+                  <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
                     {(selectedPreview?.costingSheets ?? []).length === 0 ? (
-                      <p className="text-slate-500">No costing sheets created yet.</p>
+                      <p className="text-slate-500 dark:text-slate-400">
+                        No costing sheets created yet.
+                      </p>
                     ) : (
                       selectedPreview?.costingSheets.map((sheet) => (
                         <div
                           key={sheet.styleNumber}
-                          className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-slate-200"
+                          className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-slate-200 transition-colors hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-slate-700"
                         >
-                          <span className="font-medium text-slate-800">
+                          <span className="font-medium text-slate-800 dark:text-slate-100">
                             {sheet.styleNumber} ({sheet.versionLabel})
                           </span>
-                          <span className="tabular-nums text-slate-600">
+                          <span className="tabular-nums text-slate-600 dark:text-slate-300">
                             {formatUsd(sheet.fobPrice)} • {sheet.approvalStatus.replaceAll('_', ' ')}
                           </span>
                         </div>
@@ -598,17 +602,21 @@ export function SuperAdminConsoleClient({
                     )}
                   </div>
                 ) : inspectedSection === 'inventory' ? (
-                  <div className="space-y-1.5 pt-2 border-t border-slate-200">
+                  <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
                     {(selectedPreview?.materials ?? []).length === 0 ? (
-                      <p className="text-slate-500">No master materials configured yet.</p>
+                      <p className="text-slate-500 dark:text-slate-400">
+                        No master materials configured yet.
+                      </p>
                     ) : (
                       selectedPreview?.materials.map((mat) => (
                         <div
                           key={mat.sku}
-                          className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-slate-200"
+                          className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-slate-200 transition-colors hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-slate-700"
                         >
-                          <span className="font-medium text-slate-800">{mat.sku}</span>
-                          <span className="tabular-nums text-slate-600">
+                          <span className="font-medium text-slate-800 dark:text-slate-100">
+                            {mat.sku}
+                          </span>
+                          <span className="tabular-nums text-slate-600 dark:text-slate-300">
                             {formatUsd(mat.unitPrice, 3)}/{mat.unit}
                           </span>
                         </div>
@@ -616,17 +624,21 @@ export function SuperAdminConsoleClient({
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-1.5 pt-2 border-t border-slate-200">
+                  <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
                     {(selectedPreview?.users ?? []).length === 0 ? (
-                      <p className="text-slate-500">No users provisioned for this tenant yet.</p>
+                      <p className="text-slate-500 dark:text-slate-400">
+                        No users provisioned for this tenant yet.
+                      </p>
                     ) : (
                       selectedPreview?.users.map((u) => (
                         <div
                           key={u.id}
-                          className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-slate-200"
+                          className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 border border-slate-200 transition-colors hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-slate-700"
                         >
-                          <span className="font-medium text-slate-800">{u.name}</span>
-                          <span className="text-[11px] font-medium text-slate-600">
+                          <span className="font-medium text-slate-800 dark:text-slate-100">
+                            {u.name}
+                          </span>
+                          <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                             {u.role.replaceAll('_', ' ')}
                           </span>
                         </div>
@@ -638,22 +650,26 @@ export function SuperAdminConsoleClient({
             </div>
           ) : null}
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900">Recent Platform Audit Trail</h3>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Recent Platform Audit Trail
+            </h3>
             <div className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {auditLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"
+                  className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-indigo-700">
+                    <span className="font-semibold text-indigo-700 dark:text-indigo-400">
                       {ACTION_LABELS[log.action] ?? log.action}
                     </span>
-                    <span className="tabular-nums text-slate-400">{log.timestamp}</span>
+                    <span className="tabular-nums text-slate-400 dark:text-slate-500">
+                      {log.timestamp}
+                    </span>
                   </div>
-                  <p className="mt-1 text-slate-700">{log.summary}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-1 text-slate-700 dark:text-slate-300">{log.summary}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                     Tenant: <span className="font-mono">{log.organizationSlug}</span>
                   </p>
                 </div>
